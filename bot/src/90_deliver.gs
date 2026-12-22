@@ -7,12 +7,14 @@ function subscriberRows() {
   if (!sheet) throw new Error('Sekme bulunamadı: ' + CONFIG.MAIL_LIST_SHEET_NAME);
   return sheet.getDataRange().getValues().concat(extra ? extra.getDataRange().getValues().slice(1) : []);
 }
-/** Sütunlar: A zaman, B e-posta, …, G "Aktif" (EVET). */
+/** G sütunu: boş bırakılan kayıt da aktiftir; HAYIR ya da başka bir şey yazan almaz. */
+function isActive(r) { return /^(|EVET|AKT[İI]F|TRUE)$/.test(String(r[6] == null ? '' : r[6]).trim().toUpperCase()); }
+/** Sütunlar: A zaman, B e-posta, …, G "Aktif". Aynı adres kaç satırda geçerse geçsin bir kez alınır. */
 function recipientsFromRows(rows) {
   const seen = Object.create(null), result = [];
   rows.slice(1).forEach(function(r) {
-    const email = String(r[1] || '').trim().toLowerCase(), active = String(r[6] || '').trim().toUpperCase();
-    if (active !== 'EVET' || seen[email] || !isEmail(email)) return;
+    const email = String(r[1] || '').trim().toLowerCase();
+    if (!isActive(r) || seen[email] || !isEmail(email)) return;
     seen[email] = true; result.push(email);
   });
   if (result.length > CONFIG.MAX_RECIPIENTS) throw new Error('Alıcı sayısı güvenli sınırı aşıyor.');

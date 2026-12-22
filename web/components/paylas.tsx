@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-export function Paylas({ url, metin }: { url: string; metin: string }) {
+export function Paylas({ url, mesaj }: { url: string; mesaj: string }) {
   const [kopyalandi, setKopyalandi] = useState<"" | "tamam" | "hata">("");
   async function kopyala() {
     try {
@@ -16,7 +16,7 @@ export function Paylas({ url, metin }: { url: string; metin: string }) {
   return (
     <div className="min-w-0">
       <div className="flex flex-wrap gap-3">
-        <a href={`https://wa.me/?text=${encodeURIComponent(`${metin} ${url}`)}`} target="_blank" rel="noopener noreferrer" className={d}>
+        <a href={`https://wa.me/?text=${encodeURIComponent(mesaj)}`} target="_blank" rel="noopener noreferrer" className={d}>
           WhatsApp&apos;ta gönder
           <span className="sr-only"> (yeni sekmede açılır)</span>
         </a>

@@ -143,6 +143,10 @@ export function loadGas(files, opts = {}) {
     return httpResponse(r, req);
   };
 
+  const styled = {}; // sekme adı → yapılan biçim çağrıları
+  const CELL_STYLE = ['setFontFamily', 'setFontSize', 'setFontColor', 'setVerticalAlignment', 'setHorizontalAlignment', 'setWrapStrategy', 'setBackground', 'setFontWeight', 'setNumberFormat', 'setDataValidation'];
+  const chain = (names, log, extra = {}) => { const o = { ...extra }; for (const n of names) o[n] = (...a) => { log?.push([n, ...a]); return o; }; return o; };
+
   const sheetFor = (id) => {
     const book = opts.sheets?.[id];
     if (!book) throw new Error(`Exception: Unexpected error while getting the method or property openById on object SpreadsheetApp. (${id})`);
@@ -151,7 +155,7 @@ export function loadGas(files, opts = {}) {
       insertSheet: (name) => { if (book[name]) throw new Error('Exception: sheet exists'); book[name] = [['']]; return sheetFor(id).getSheetByName(name); },
       getSheetByName: (name) => {
         if (!book[name]) return null;
-        const rows = book[name];
+        const rows = book[name], log = (styled[name] ||= []);
         return {
           getName: () => name,
           getDataRange: () => ({ getValues: () => rows.map((r) => [...r]) }),
@@ -161,7 +165,9 @@ export function loadGas(files, opts = {}) {
             if (rows.length === 1 && rows[0].every((v) => v === '')) rows.length = 0;
             rows.push(r.map((v) => (typeof v === 'string' && v.startsWith("'") ? v.slice(1) : v))); return this;
           },
-          getRange: (row, col, nr = 1, nc = 1) => ({ setValues(vals) { for (let i = 0; i < nr; i++) for (let j = 0; j < nc; j++) (rows[row - 1 + i] ||= [])[col - 1 + j] = vals[i][j]; return this; } })
+          getMaxRows: () => 1000, getFrozenRows: () => log.filter((x) => x[0] === 'setFrozenRows').at(-1)?.[1] || 0, getBandings: () => log.filter((x) => x[0] === 'applyRowBanding'),
+          ...chain(['setColumnWidth', 'setRowHeight', 'setConditionalFormatRules', 'setTabColor', 'setFrozenRows'], log),
+          getRange: (row, col, nr = 1, nc = 1) => ({ ...chain(CELL_STYLE, log), applyRowBanding(...a) { log.push(['applyRowBanding', ...a]); return chain(['setFirstRowColor', 'setSecondRowColor'], log); }, setValues(vals) { for (let i = 0; i < nr; i++) for (let j = 0; j < nc; j++) (rows[row - 1 + i] ||= [])[col - 1 + j] = vals[i][j]; return this; } })
         };
       }
     };
@@ -219,7 +225,9 @@ export function loadGas(files, opts = {}) {
       },
       getRemainingDailyQuota: () => mailQuota
     },
-    SpreadsheetApp: { openById: (id) => sheetFor(id), flush: () => {} },
+    SpreadsheetApp: { openById: (id) => sheetFor(id), flush: () => {}, WrapStrategy: { WRAP: 'WRAP' }, BandingTheme: { LIGHT_GREY: 'LIGHT_GREY' },
+      newDataValidation: () => chain(['requireValueInList', 'setAllowInvalid'], null, { build: () => 'kural' }),
+      newConditionalFormatRule: () => chain(['whenTextEqualTo', 'setBackground', 'setFontColor', 'setRanges'], null, { build: () => 'kural' }) },
     ContentService: { MimeType: { JSON: 'application/json' }, createTextOutput: (t) => ({ setMimeType(m) { this.mime = m; return this; }, getContent: () => t }) },
     DriveApp: { createFile: (blob) => { driveFiles.push(blob); return { getId: () => 'drive-file-' + driveFiles.length }; } },
     ScriptApp: {

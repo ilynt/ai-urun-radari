@@ -39,7 +39,7 @@ Site, Apps Script web uygulamasını (`doPost`) yalnız kendi sunucusundan çağ
 | `action` | Ne yapar |
 |---|---|
 | `list`, `issue` | Bülten arşivini okur |
-| `signup` | "Site Kayıtları" sekmesine onay bekleyen satır ekler |
+| `signup` | "Site Kayıtları" sekmesine `EVET` olarak satır ekler |
 | `leave` | Kişiye özel kodla okuru listeden çıkarır |
 
 Yeni bülten yazılınca bot sitenin `/api/yenile` ucunu çağırır. Çağrı ulaşmazsa site bir saat içinde kendisi yenilenir.

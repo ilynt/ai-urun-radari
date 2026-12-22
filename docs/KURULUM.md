@@ -9,7 +9,7 @@ Kayıtları bir Google Form ile toplayan bir Google tablosu açın. Bot, `Form Y
 |---|---|---|---|---|---|---|
 | Zaman damgası | E-posta | Ad | İlgi alanları | Nereden | Not | AKTİF Mİ? |
 
-G sütunu formda yoktur, tabloya elle eklenir. Bülten yalnız orada `EVET` yazan adreslere gider. Google hesabınız İngilizceyse sekmenin adı `Form Responses 1` olur. Sekme adı ve form bağlantısı `Kod.gs` başındaki `CONFIG` içinde değiştirilir (`MAIL_LIST_SHEET_NAME`, `SIGNUP_FORM_URL`). Kalıcı olması için aynı değişikliği `bot/src/00_config.gs` dosyasında yapıp `bot/` klasöründe `pnpm build` çalıştırın.
+G sütunu formda yoktur, tabloya elle eklenir. Boş bırakılan kayıt `EVET` sayılır; birine göndermeyi durdurmak için o adresin bütün satırlarına `HAYIR` yazın. Google hesabınız İngilizceyse sekmenin adı `Form Responses 1` olur. Sekme adı ve form bağlantısı `Kod.gs` başındaki `CONFIG` içinde değiştirilir (`MAIL_LIST_SHEET_NAME`, `SIGNUP_FORM_URL`). Kalıcı olması için aynı değişikliği `bot/src/00_config.gs` dosyasında yapıp `bot/` klasöründe `pnpm build` çalıştırın.
 
 ## 2. Apps Script projesi
 1. [script.google.com](https://script.google.com) üzerinde yeni proje açın.
@@ -42,6 +42,8 @@ G sütunu formda yoktur, tabloya elle eklenir. Bülten yalnız orada `EVET` yaza
 3. `web/` klasörünü Vercel'e bağlayın (Root Directory: `web`) ve iki ortam değişkeni ekleyin: `RADAR_API_URL` (dağıtımın `/exec` ile biten adresi, `/dev` değil), `RADAR_SECRET` (`SITE_SECRET` değeri). Değişkenler ancak yeniden yayımlayınca (Redeploy) geçerli olur.
 4. Site açılınca `SITE_URL` özelliğini yol eklemeden yazın: `https://alanadiniz.com`. `radarTestKontrol` ile denetleyin. `web/lib/constants.ts` ve `web/next.config.ts` içindeki alan adlarını kendinize göre değiştirin.
 
-Siteden gelen kayıtlar aynı tablodaki `Site Kayıtları` sekmesinde onay bekler; G sütununa `EVET` yazınca bülten gitmeye başlar. Günün ilk 5 kaydı için size mail gelir.
+Siteden gelen kayıtlar aynı tablodaki `Site Kayıtları` sekmesine `EVET` olarak eklenir ve sıradaki bülteni alır. Sekmenin görünümünü yenilemek için `radarTabloDuzenle` çalıştırın.
+
+Kayıtlar onaysız başladığı için biri başkasının adresini yazabilir; her bültende tek tıkla çıkış bağlantısı vardır.
 
 `Kod.gs` değiştiğinde web uygulaması eski sürümde kalır: **Dağıt → Dağıtımları yönet → Düzenle → Yeni sürüm**.

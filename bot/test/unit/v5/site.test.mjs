@@ -41,15 +41,14 @@ test('Anahtarsız veya bozuk istek reddedilir', () => {
   assert.equal(JSON.parse(g.ctx.doPost({ postData: { contents: '{bozuk' } }).getContent()).ok, false);
   assert.equal(call(run({ properties: { SITE_SECRET: '' } }), { secret: '', action: 'list' }).error, 'unauthorized');
 });
-test('Siteden kayıt onay bekler; onaylanmadan bülten gitmez', () => {
-  const g = run(); assert.deepEqual(signup(g, { email: ' Yeni@Example.com ', interests: ['Tasarım', 'Öğrenci'], note: 'Merhaba' }), { ok: true, status: 'pending' });
-  assert.equal(g.book[LIST].length, 3, 'form sekmesine dokunulmaz'); const r = g.book[EXTRA].at(-1); assert.deepEqual(plain(r.slice(1)), ['yeni@example.com', 'Yeni Okur', 'Tasarım, Öğrenci', 'Web sitesi', 'Merhaba', '']);
-  assert.deepEqual(plain(g.ctx.getMailListFromSheet()), ['a@example.com', 'b@example.com']); r[6] = 'EVET'; assert.ok(plain(g.ctx.getMailListFromSheet()).includes('yeni@example.com'));
-  assert.equal(g.mail.length, 1); assert.equal(g.mail[0].to, 'iletisim@example.com'); assert.doesNotMatch(g.mail[0].body, /yeni@/);
+test('Siteden kayıt EVET olarak eklenir, sıradaki bülteni alır ve kimseye kayıt maili gitmez', () => {
+  const g = run(); assert.deepEqual(signup(g, { email: ' Yeni@Example.com ', interests: ['Tasarım', 'Öğrenci'], note: 'Merhaba' }), { ok: true, status: 'added' });
+  assert.equal(g.book[LIST].length, 3, 'form sekmesine dokunulmaz'); const r = g.book[EXTRA].at(-1); assert.deepEqual(plain(r.slice(1)), ['yeni@example.com', 'Yeni Okur', 'Tasarım, Öğrenci', 'Web sitesi', 'Merhaba', 'EVET']);
+  assert.equal(g.mail.length, 0); assert.equal(g.ctx.runDailyIntelligence().sent, 3);
 });
-test('Aktif ya da bekleyen adres yinelenmez; listeden çıkmış kişi yeniden başvurabilir', () => {
+test('Aktif adres yinelenmez; listeden çıkmış kişi yeniden başvurabilir', () => {
   const g = run(); assert.equal(signup(g, { email: 'A@example.com' }).status, 'exists'); signup(g); assert.equal(signup(g).status, 'exists'); assert.equal(g.book[EXTRA].length, 2);
-  g.book[LIST][1][6] = 'HAYIR'; assert.equal(signup(g, { email: 'a@example.com' }).status, 'pending');
+  g.book[LIST][1][6] = 'HAYIR'; assert.equal(signup(g, { email: 'a@example.com' }).status, 'added');
 });
 test('Kayıt metni tabloda formül olarak çalışmaz', () => {
   const g = run(), seen = []; g.ctx.signupSheet(true); g.eval('this.__spy = function(f) { const o = SpreadsheetApp.openById; SpreadsheetApp.openById = function(id) { const b = o(id), s = b.getSheetByName; b.getSheetByName = function(n) { const x = s(n); if (!x) return x; const a = x.appendRow; x.appendRow = function(r) { f(r); return a.call(x, r); }; return x; }; return b; }; }'); g.ctx.__spy((r) => seen.push(plain(r)));
@@ -60,8 +59,7 @@ test('Geçersiz alan ve günlük kayıt sınırı', () => {
   const g = run(); for (const d of [{ email: 'bozuk' }, { email: '' }, { email: 'x'.repeat(250) + '@a.co' }]) assert.equal(signup(g, d).error, 'invalid_fields');
   assert.equal(signup(run({ properties: { AI_FI_V5_SIGNUPS: '2026-12-21|100' } })).error, 'busy'); assert.equal(signup(run({ userLockAvailable: false })).error, 'busy');
 });
-test('Kayıt bildirimi abonelerin mail kotasını yemez', () => { const g = run({ mailQuota: 6 }); assert.equal(signup(g).status, 'pending'); assert.equal(g.mail.length, 0); });
-test('Kayıt, bülten çalışırken de alınır (ayrı kilit)', () => assert.equal(signup(run({ lockAvailable: false })).status, 'pending'));
+test('Kayıt, bülten çalışırken de alınır (ayrı kilit)', () => assert.equal(signup(run({ lockAvailable: false })).status, 'added'));
 
 test('Arşivde bozuk satır diğer bültenleri etkilemez', () => {
   const g = run(), i = g.ctx.issueData({ subject: 'Sağlam', summary: 'Özet', trends: [], tip: '' }, [news()], {}); g.ctx.archiveIssue(i);
@@ -90,7 +88,7 @@ test('Site anahtarı bir kez üretilir ve günlüğe yazılmaz', () => {
   const g = run({ properties: { SITE_SECRET: '' } }); g.ctx.setupSiteSecret(); const v = g.ctx.siteSecret(); assert.match(v, /^[0-9a-f]{64}$/);
   g.ctx.setupSiteSecret(); assert.equal(g.ctx.siteSecret(), v); assert.ok(!g.logs.join('').includes(v));
 });
-test('Yalnız e-postayla kayıt olunabilir', () => { const g = run(); assert.equal(signup(g, { name: '' }).status, 'pending'); assert.equal(g.book[EXTRA].at(-1)[2], ''); });
+test('Yalnız e-postayla kayıt olunabilir', () => { const g = run(); assert.equal(signup(g, { name: '' }).status, 'added'); assert.equal(g.book[EXTRA].at(-1)[2], ''); });
 test('Siteden onaylanan okur bülteni alır; iki sekmedeki aynı adrese tek mail gider', () => {
   const g = run(); signup(g); g.book[EXTRA].at(-1)[6] = 'EVET'; g.book[EXTRA].push(['', 'a@example.com', '', '', '', '', 'EVET']); g.mail.length = 0;
   assert.equal(g.ctx.runDailyIntelligence().sent, 3); assert.deepEqual(g.mail.map((m) => m.to).sort(), ['a@example.com', 'b@example.com', 'yeni@example.com']);
@@ -111,7 +109,7 @@ test('Her okur kendine özel çıkış bağlantısı alır; bağlantı yalnız o
 test('Uydurma çıkış kodu kimseyi çıkarmaz', () => { const g = run(); for (const token of ['', 'x', 'A'.repeat(43), null, { a: 1 }]) assert.equal(call(g, { action: 'leave', token }).error, 'invalid_token'); assert.equal(g.ctx.getMailListFromSheet().length, 2); });
 test('Çıkan okur iki sekmede de HAYIR olur ve yeniden başvurabilir', () => {
   const g = run(); signup(g); g.book[EXTRA].at(-1)[6] = 'EVET'; const token = g.ctx.leaveToken('yeni@example.com'); assert.equal(call(g, { action: 'leave', token }).ok, true);
-  assert.equal(g.book[EXTRA].at(-1)[6], 'HAYIR'); assert.equal(signup(g).status, 'pending');
+  assert.equal(g.book[EXTRA].at(-1)[6], 'HAYIR'); assert.equal(signup(g).status, 'added');
 });
 test('Site bağlı değilken ve test maillerinde çıkış e-postayla yapılır', () => {
   const g = run({ properties: { SITE_URL: '' } }); g.ctx.runDailyIntelligence(); assert.match(g.mail[0].htmlBody, /mailto:iletisim@example\.com/); assert.doesNotMatch(g.mail[0].htmlBody, /LISTEDEN_CIK|\/cik/);
@@ -166,11 +164,22 @@ test('Listeden çıkmış kişi yeniden kaydolursa notunda belirtilir', () => {
   const g = run(); g.book[LIST][1][6] = 'HAYIR'; signup(g, { email: 'a@example.com', note: 'Merhaba' });
   assert.equal(g.book[EXTRA].at(-1)[5], '[Daha önce listeden çıkmıştı] Merhaba'); signup(g); assert.equal(g.book[EXTRA].at(-1)[5], '');
 });
-test('Bildirim hatası yazılmış kaydı başarısız göstermez', () => {
-  const g = run(); g.eval('MailApp.getRemainingDailyQuota = function() { throw new Error("geçici hata"); }');
-  assert.equal(signup(g).status, 'pending'); assert.equal(g.book[EXTRA].length, 2);
-});
 test('Mail hazırlandıktan sonra site ayarı silinirse çıkış bağlantısı mail adresine gider', () => {
   const g = run(), m = { htmlBody: '<a href="%%LISTEDEN_CIK%%">', body: '%%LISTEDEN_CIK%%' }; g.ctx.PropertiesService.getScriptProperties().deleteProperty('SITE_SECRET');
   assert.match(g.ctx.personalize(m, 'a@example.com').body, /^mailto:.+@.+\?subject=/);
+});
+test('Durumu boş ya da "AKTİF" olan kayıt da bülteni alır ve tabloda EVET olur; HAYIR kalır', () => {
+  const g = run({ to: ['a@example.com', 'b@example.com', 'c@example.com', 'd@example.com'] }), L = g.book[LIST];
+  L[1][6] = ''; L[2][6] = 'AKTİF'; L[3][6] = 'hayır'; L[4][6] = 'dondur'; L.push(['', 'bozuk', '', '', '', '', '']);
+  assert.equal(g.ctx.runDailyIntelligence().sent, 2); assert.deepEqual(g.mail.map((m) => m.to), ['a@example.com', 'b@example.com']);
+  assert.deepEqual(L.slice(1).map((r) => r[6]), ['EVET', 'EVET', 'hayır', 'dondur', '']);
+});
+test('Aynı adres formda ve sitede EVET ise tek mail gider', () => {
+  const g = run(); g.ctx.signupSheet(true); for (let i = 0; i < 2; i++) g.book[EXTRA].push(['', 'A@Example.com ', '', '', '', '', 'EVET']);
+  assert.equal(g.ctx.runDailyIntelligence().sent, 2); assert.equal(g.mail.filter((m) => m.to === 'a@example.com').length, 1);
+});
+test('Tablo düzenleme: eski sekme biçimlenir, biçim hatası kaydı ve bülteni durdurmaz', () => {
+  const g = run(); g.book[EXTRA] = [['Zaman damgası', 'E-posta', 'Ad', 'İlgi alanları', 'Nereden', 'Not', 'AKTİF Mİ?'], ['', 'x@example.com', '', '', '', '', 'AKTİF']];
+  g.ctx.tidySheetNow(); assert.equal(g.book[EXTRA][1][6], 'EVET'); assert.match(g.logs.join(' '), /EVET yazılan kayıt: 1\. Görünüm: yenilendi\. Aktif alıcı: 3/); assert.equal(g.mail.length, 0);
+  const k = run(); k.eval('SpreadsheetApp.newDataValidation = function() { throw new Error("biçim yok"); }'); assert.equal(signup(k).status, 'added'); assert.equal(k.ctx.runDailyIntelligence().sent, 3);
 });

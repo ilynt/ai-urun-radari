@@ -45,7 +45,7 @@ export function KayitAlani({ satir }: { satir?: boolean }) {
     return (
       <div ref={tamam} tabIndex={-1} role="status" className={satir ? "max-w-metin outline-none" : "rounded-lg bg-white p-6 outline-none sm:p-7"}>
         <p className="text-2xl font-extrabold tracking-tight">Kaydınızı aldık</p>
-        <p className="mt-3">Ayrıca onay e-postası göndermiyoruz. Kaydınızı biz onayladıktan sonraki ilk iş günü akşamı bülten gelen kutunuzda olur. Göremezseniz spam klasöründe “AI Ürün Radarı” diye arayın.</p>
+        <p className="mt-3">Listeye eklendiniz. İlk bülteniniz sıradaki gönderimde, iş günü akşamı gelir. Ayrıca onay e-postası göndermiyoruz. Göremezseniz spam klasöründe “AI Ürün Radarı” diye arayın.</p>
         {!satir && (
           <p className="mt-3">
             O zamana kadar{" "}

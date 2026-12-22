@@ -20,6 +20,7 @@ function runDailyIntelligence() {
       // Önceki günden yarım kalan bülten bayattır: gönderilenler hatırlanır, bugünün bülteni hazırlanır.
       if (pending && !pending.corrupt) { if (pendingWasSent(pending.manifest)) finishPending(pending.data); else clearPending(); }
       if (props().getProperty(CONFIG.LAST_DATE_KEY) === today) return {status: 'already_sent'};
+      tidySubscribers();
       if (!active.length) { notifyOwner('Aktif alıcı yok', 'Tabloda "Aktif" sütunu EVET olan geçerli adres bulunamadı.'); return {status: 'no_recipients'}; }
       checkQuota(active.length);
       const r = prepareDailyReport();

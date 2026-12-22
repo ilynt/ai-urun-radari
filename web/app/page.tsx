@@ -158,7 +158,10 @@ export default async function AnaSayfa() {
           <div>
             <h2 className="baslik-2">Zaten okuyor musunuz?</h2>
             <p className="mb-5 mt-3 max-w-md">AI haberlerini takip eden bir arkadaşınıza da önerin, her gün onlarca siteye tek tek bakmasın.</p>
-            <Paylas url={SITE_URL} metin="Yeni AI ürünlerini her iş günü akşamı Türkçe özetleyen ücretsiz bir bülten:" />
+            <Paylas
+              url={SITE_URL}
+              mesaj={`Selam, *AI Ürün Radarı* diye bir bülten var, hoşuna gidebilir.\n\nHer iş günü akşamı yeni çıkan yapay zekâ ürünlerini Türkçe anlatıyor: ne çıktı, neden önemli, kimler kullanabiliyor. Birkaç dakikada okunuyor, ücretsiz ve reklamsız.\n\nBuradan kaydolabilirsin:\n${SITE_URL}`}
+            />
           </div>
         </div>
       </section>

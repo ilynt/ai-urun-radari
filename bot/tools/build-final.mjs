@@ -25,6 +25,9 @@ function radarTetikleyiciKur() { return installDailyTrigger(); }
 
 /** 5) Siteyi bağlarken: SITE_SECRET özelliğini oluşturur (varsa değiştirmez). */
 function radarSiteAnahtari() { return setupSiteSecret(); }
+
+/** 6) Abone tablosunu düzenler: boş durumlara EVET yazar, "Site Kayıtları" sekmesini biçimlendirir. Mail göndermez. */
+function radarTabloDuzenle() { return tidySheetNow(); }
 `;
 // Aynı adın iki kez tanımlanması Apps Script'te sessizce öncekini ezer.
 const names = [...(code + test).matchAll(/^(?:async )?(?:function|const|let|var) ([A-Za-z_$][\w$]*)/gm)].map((m) => m[1]);

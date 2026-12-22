@@ -2,7 +2,7 @@
 // Script Properties: SITE_URL (https://…) ve SITE_SECRET (en az 24 karakter; sitedeki RADAR_SECRET ile aynı).
 // İkisi de yoksa bülten eskisi gibi çalışır; bu bölüm hiçbir şey yapmaz.
 
-const SITE = {ARCHIVE_SHEET: 'Bültenler', SIGNUP_SHEET: 'Site Kayıtları', LEAVE_MARK: '%%LISTEDEN_CIK%%', CELL_LIMIT: 48000, SIGNUPS_PER_DAY: 100, SIGNUP_ALERTS: 5, SIGNUP_KEY: 'AI_FI_V5_SIGNUPS', NOTICE_KEY: 'AI_FI_V5_NOTICE'};
+const SITE = {ARCHIVE_SHEET: 'Bültenler', SIGNUP_SHEET: 'Site Kayıtları', LEAVE_MARK: '%%LISTEDEN_CIK%%', CELL_LIMIT: 48000, SIGNUPS_PER_DAY: 100, SIGNUP_KEY: 'AI_FI_V5_SIGNUPS', NOTICE_KEY: 'AI_FI_V5_NOTICE'};
 // Bir kez, gönderilen ilk bültenin başında görünür. Yeni duyuru için id ve metni değiştirin.
 const NOTICE = {
   id: '2026-12-yenilendi', title: 'AI Ürün Radarı yenilendi',
@@ -96,9 +96,54 @@ function signupSheet(create) {
   if (found || !create) return found;
   const sheet = book.insertSheet(SITE.SIGNUP_SHEET);
   sheet.appendRow(['Zaman damgası', 'E-posta', 'Ad', 'İlgi alanları', 'Nereden', 'Not', 'AKTİF Mİ?']);
+  styleSignupSheet(sheet);
   return sheet;
 }
-/** Siteden gelen kaydı onay bekleyen satır olarak ekler. */
+/** "Site Kayıtları" sekmesinin görünümü. Yalnız biçimi değiştirir; hata olursa kayıt ve bülten etkilenmez. */
+function styleSignupSheet(sheet) {
+  try {
+    const max = sheet.getMaxRows(), all = sheet.getRange(1, 1, max, 7), status = sheet.getRange(2, 7, max - 1, 1);
+    all.setFontFamily('Roboto').setFontSize(10).setFontColor('#14213a').setVerticalAlignment('middle').setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
+    sheet.getRange(1, 1, 1, 7).setBackground('#14213a').setFontColor('#ffffff').setFontWeight('bold');
+    sheet.getRange(2, 1, max - 1, 1).setNumberFormat('dd.MM.yyyy HH:mm').setHorizontalAlignment('left');
+    [140, 250, 150, 240, 100, 340, 110].forEach(function(w, i) { sheet.setColumnWidth(i + 1, w); });
+    sheet.setRowHeight(1, 36);
+    sheet.getRange(1, 7, max, 1).setHorizontalAlignment('center');
+    status.setFontWeight('bold').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['EVET', 'HAYIR'], true).setAllowInvalid(false).build());
+    const rule = function(text, bg, color) { return SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(text).setBackground(bg).setFontColor(color).setRanges([status]).build(); };
+    sheet.setConditionalFormatRules([rule('EVET', '#dff3e4', '#17613a'), rule('HAYIR', '#fbe3e0', '#9c2b1f')]);
+    if (!sheet.getBandings().length) sheet.getRange(2, 1, max - 1, 7).applyRowBanding(SpreadsheetApp.BandingTheme.LIGHT_GREY, false, false).setFirstRowColor('#ffffff').setSecondRowColor('#f6f8fb');
+    sheet.setTabColor('#ffc02e');
+    sheet.setFrozenRows(1);  // en son: "biçimlendi" işareti olarak da kullanılır
+    return true;
+  } catch (e) { Logger.log('Sekme biçimlendirilemedi: ' + e.message); return false; }
+}
+/** Durumu boş (ya da "AKTİF" yazılmış) geçerli kayıtlara EVET yazar ki tabloda görünen ile gönderilen aynı olsun. */
+function tidySubscribers() {
+  // O anda listeden çıkan birinin HAYIR'ı ezilmesin diye kayıtla aynı kilit.
+  const lock = LockService.getUserLock();
+  if (!lock.tryLock(8000)) return 0;
+  try {
+    const extra = signupSheet(false); let n = 0;
+    [subscriberBook().getSheetByName(CONFIG.MAIL_LIST_SHEET_NAME), extra].forEach(function(sheet) {
+      if (sheet) sheet.getDataRange().getValues().forEach(function(r, i) {
+        if (!i || !isEmail(String(r[1] || '').trim()) || !isActive(r) || r[6] === 'EVET') return;
+        sheet.getRange(i + 1, 7, 1, 1).setValues([['EVET']]); n++;
+      });
+    });
+    if (extra && !extra.getFrozenRows()) styleSignupSheet(extra);
+    SpreadsheetApp.flush();
+    return n;
+  } catch (e) { Logger.log('Tablo düzenlenemedi: ' + e.message); return 0; }
+  finally { lock.releaseLock(); }
+}
+/** Elle: iki sekmeyi düzenler ve "Site Kayıtları" görünümünü yeniler. Mail göndermez. */
+function tidySheetNow() {
+  const n = tidySubscribers(), sheet = signupSheet(true), ok = styleSignupSheet(sheet);
+  SpreadsheetApp.flush();
+  Logger.log('EVET yazılan kayıt: ' + n + '. Görünüm: ' + (ok ? 'yenilendi' : 'HATA, günlüğe bakın') + '. Aktif alıcı: ' + getMailListFromSheet().length);
+}
+/** Siteden gelen kaydı EVET olarak ekler; sıradaki bülten ona da gider. */
 function registerSignup(d) {
   const email = String(d.email || '').trim().toLowerCase();
   if (!isEmail(email) || email.length > 200 || /^[=+\-@']/.test(email)) return {ok: false, error: 'invalid_fields'};
@@ -110,27 +155,16 @@ function registerSignup(d) {
     const saved = String(props().getProperty(SITE.SIGNUP_KEY) || '').split('|'), used = saved[0] === localDate() ? Number(saved[1]) || 0 : 0;
     if (used >= SITE.SIGNUPS_PER_DAY) return {ok: false, error: 'busy'};
     const rows = subscriberRows();
-    const state = function(r) { return String(r[6] || '').trim().toUpperCase(); };
-    // Aktif ya da onay bekleyen adres yeniden eklenmez. Listeden çıkmış kişi yeniden başvurabilir; notunda belirtilir.
+    // Aktif adres yeniden eklenmez. Listeden çıkmış kişi yeniden başvurabilir; notunda belirtilir.
     const same = rows.slice(1).filter(function(r) { return String(r[1] || '').trim().toLowerCase() === email; });
-    if (same.some(function(r) { return state(r) === 'EVET' || state(r) === ''; })) return {ok: true, status: 'exists'};
+    if (same.some(isActive)) return {ok: true, status: 'exists'};
     const note = (same.length ? '[Daha önce listeden çıkmıştı] ' : '') + String(d.note || '');
     const interests = (Array.isArray(d.interests) ? d.interests : []).slice(0, 8).map(function(x) { return String(x).slice(0, 60); }).join(', ');
-    signupSheet(true).appendRow([new Date(), email, sheetText(d.name, 80), sheetText(interests, 300), 'Web sitesi', sheetText(note, 1000), '']);
+    signupSheet(true).appendRow([new Date(), email, sheetText(d.name, 80), sheetText(interests, 300), 'Web sitesi', sheetText(note, 1000), 'EVET']);
     SpreadsheetApp.flush();
     props().setProperty(SITE.SIGNUP_KEY, localDate() + '|' + (used + 1));
-    // Kayıt yazıldı: bildirimdeki hata kaydı başarısız göstermesin.
-    try {
-      if (used < SITE.SIGNUP_ALERTS && MailApp.getRemainingDailyQuota() > recipientsFromRows(rows).length + 5) notifySignup(rows.slice(1).filter(function(r) { return r[1] && state(r) === ''; }).length + 1);
-    } catch (e) { Logger.log('Kayıt bildirimi hazırlanamadı: ' + e.message); }
-    return {ok: true, status: 'pending'};
+    return {ok: true, status: 'added'};
   } finally { lock.releaseLock(); }
-}
-function notifySignup(waiting) {
-  try {
-    const to = ownerEmail();
-    if (to) MailApp.sendEmail({to: to, name: CONFIG.EMAIL_NAME, subject: 'AI Ürün Radarı: siteden yeni kayıt', body: 'Onay bekleyen kayıt sayısı: ' + waiting + '.\nBülteni almaları için "' + SITE.SIGNUP_SHEET + '" sekmesinde G sütununa EVET yazın.'});
-  } catch (e) { Logger.log('Kayıt bildirimi gönderilemedi: ' + e.message); }
 }
 
 // ---- Tek tıkla listeden çıkma ----

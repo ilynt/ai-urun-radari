@@ -14,7 +14,7 @@ export default function Kullanim() {
         <h2>Hizmet</h2>
         <p>AI Ürün Radarı, yeni AI ürünlerini Türkçe özetleyen ücretsiz bir e-posta bültenidir. {LAB_NAME} tarafından yayımlanır.</p>
         <h2>Abonelik</h2>
-        <p>Abonelik, kaydınız onaylandıktan sonra başlar. İstediğiniz zaman ücretsiz çıkabilirsiniz.</p>
+        <p>Abonelik kaydolduğunuzda başlar. İstediğiniz zaman ücretsiz çıkabilirsiniz.</p>
         <h2>İçerik</h2>
         <p>Haberleri yapay zekâ seçip yazar. Doğruluğunu garanti etmiyoruz; içerik bilgilendirme amaçlıdır, yatırım ya da iş kararı için tek dayanak olmamalıdır. Ürün ve marka adları sahiplerine aittir, haberlerin aslı bağlantı verilen kaynaklardadır.</p>
         <h2>Sorumluluk</h2>

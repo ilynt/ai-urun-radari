@@ -6,7 +6,7 @@ export const SSS = [
   { s: "Hangi kaynaklar taranıyor?", c: `OpenAI, Google, Anthropic, Meta, Microsoft, AWS, Mistral, xAI, NVIDIA ve Apple gibi şirketlerin duyuru sayfalarıyla TechCrunch, The Verge ve Ars Technica gibi yayınlar dahil ${SOURCE_COUNT} kaynak.` },
   { s: "AI Ürün Radarı'nı kim yayımlıyor?", c: "Ilynt Labs adına Bilal Abiç geliştirip yayımlıyor. Ilynt Labs'in eski adı Sinyra Labs." },
   { s: "Haberleri kim yazıyor?", c: "Haberleri yapay zekâ seçiyor, kaynağını okuyup Türkçe yazıyor, ardından yazdığını kaynakla karşılaştırıp denetliyor. Yine de hata olabilir; önemli bir karar vermeden önce haberin kaynağına bakın." },
-  { s: "Kaydoldum, ilk bülten ne zaman gelir?", c: `Kayıtları elle onaylıyoruz, ayrıca onay e-postası göndermiyoruz. Onaydan sonraki ilk iş günü akşamı bülteni alırsınız. Gelmediyse spam klasöründe "AI Ürün Radarı" diye arayın, orada da yoksa ${CONTACT_EMAIL} adresine yazın.` },
+  { s: "Kaydoldum, ilk bülten ne zaman gelir?", c: `Sıradaki iş günü akşamı. Saat 18:00'den önce kaydolduysanız aynı akşam gelir. Ayrıca onay e-postası göndermiyoruz. Gelmediyse spam klasöründe "AI Ürün Radarı" diye arayın, orada da yoksa ${CONTACT_EMAIL} adresine yazın.` },
   { s: "Etki puanı ne demek?", c: "Gelişmenin yeniliğine, kaç kişiyi etkilediğine ve kullanıma açık olup olmadığına göre 100 üzerinden bir tahmin. Haberleri sıralamak için kullanılıyor, kesin bir ölçü değil." },
   { s: "Listeden nasıl çıkarım?", c: `Bültenin altındaki "listeden çıkın" bağlantısını kullanın ya da ${CONTACT_EMAIL} adresine yazın.` },
 ];

@@ -68,7 +68,7 @@ export default async function BultenSayfasi({ params }: Props) {
           <div>
             <h2 className="text-2xl">Bu bülteni paylaşın</h2>
             <p className="mb-5 mt-2 text-gri">İşine yarayacak bir arkadaşınıza gönderin.</p>
-            <Paylas url={url} metin={`${b.subject}. AI Ürün Radarı, ${kisaTarih(b.date)}:`} />
+            <Paylas url={url} mesaj={`*${b.subject}*\n\nAI Ürün Radarı'nın ${kisaTarih(b.date)} bülteninde ${b.items.length} yeni gelişme var. Ne değiştiğini ve neden önemli olduğunu Türkçe okuyabilirsin:\n${url}`} />
           </div>
         </aside>
         {(eski || yeni) && <nav aria-label="Diğer günler" className="mt-12 grid gap-6 border-t border-cizgi pt-6 sm:grid-cols-2">

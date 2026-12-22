@@ -88,7 +88,6 @@ function checkSystem() {
   set('gunlukTetikleyici', function() { return ScriptApp.getProjectTriggers().filter(function(t) { return t.getHandlerFunction() === 'runDailyIntelligence'; }).length; });
   set('bekleyenGonderim', function() { const x = loadPending(); return x ? (x.corrupt ? 'bozuk' : x.data.date) : 'yok'; });
   set('sonGonderim', function() { return p.getProperty(CONFIG.LAST_DATE_KEY) || 'yok'; });
-  set('onayBekleyenKayit', function() { return subscriberRows().slice(1).filter(function(r) { return isEmail(String(r[1] || '').trim()) && !String(r[6] || '').trim(); }).length; });
   set('site', function() { return siteReady() ? siteUrl() + ', arşivde ' + archiveRows().length + ' bülten' : 'bağlı değil (SITE_URL ve SITE_SECRET)'; });
   set('duyuru', function() { return pendingNotice() ? 'ilk bültende gösterilecek' : 'gösterildi'; });
   set('olayDefteri', function() { return loadLedger().length + ' kayıt'; });
