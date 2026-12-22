@@ -1,0 +1,81 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Baslik } from "@/components/baslik";
+import { BultenGovde } from "@/components/bulten-govde";
+import { JsonLd } from "@/components/json-ld";
+import { KayitFormu } from "@/components/kayit-formu";
+import { Paylas } from "@/components/paylas";
+import { kisaTarih, uzunTarih } from "@/lib/bicim";
+import { LAB_URL, SITE_NAME, SITE_URL } from "@/lib/constants";
+import { getBulten, getBultenler } from "@/lib/radar";
+
+export const revalidate = 3600;
+type Props = { params: Promise<{ tarih: string }> };
+export async function generateStaticParams() {
+  return (await getBultenler()).slice(0, 10).map((b) => ({ tarih: b.date }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { tarih } = await params;
+  const b = await getBulten(tarih);
+  if (!b) return { title: "Bülten bulunamadı" };
+  const title = `${b.subject} (${kisaTarih(b.date)})`;
+  return { title, description: b.summary.slice(0, 200), alternates: { canonical: `/bulten/${b.date}` }, openGraph: { type: "article", locale: "tr_TR", siteName: SITE_NAME, title, description: b.summary, publishedTime: b.date } };
+}
+
+export default async function BultenSayfasi({ params }: Props) {
+  const { tarih } = await params;
+  const [b, liste] = await Promise.all([getBulten(tarih), getBultenler()]);
+  if (!b) notFound();
+  const i = liste.findIndex((x) => x.date === b.date);
+  const yeni = i > 0 ? liste[i - 1] : undefined;
+  const eski = i >= 0 ? liste[i + 1] : undefined;
+  const url = `${SITE_URL}/bulten/${b.date}`;
+  return (
+    <>
+      <JsonLd data={{ "@type": "NewsArticle", headline: b.subject, description: b.summary, datePublished: b.date, inLanguage: "tr", url, publisher: { "@id": `${LAB_URL}/#organization` } }} />
+      <Baslik
+        ust={
+          <>
+            <time dateTime={b.date}>{uzunTarih(b.date)}</time>, {b.items.length} gelişme, {b.minutes} dakika okuma
+          </>
+        }
+        giris={b.summary}
+      >
+        {b.subject}
+      </Baslik>
+      <div className="sayfa py-12 sm:py-16">
+        <BultenGovde bulten={b} />
+        <div className="mt-16 grid gap-8 bg-sis p-6 sm:p-9 lg:grid-cols-2">
+          <div>
+            <h2 className="mb-4 text-2xl">Her akşam gelen kutunuzda olsun</h2>
+            <KayitFormu satir />
+          </div>
+          <div>
+            <h2 className="text-2xl">Bu bülteni paylaşın</h2>
+            <p className="mb-5 mt-2 text-gri">İşine yarayacak bir arkadaşınıza gönderin.</p>
+            <Paylas url={url} metin={`${b.subject}. AI Ürün Radarı, ${kisaTarih(b.date)}:`} />
+          </div>
+        </div>
+        <nav aria-label="Diğer günler" className="mt-12 grid gap-6 border-t border-cizgi pt-6 sm:grid-cols-2">
+          {[
+            { x: eski, ad: "Önceki bülten" },
+            { x: yeni, ad: "Sonraki bülten" },
+          ].map(
+            ({ x, ad }) =>
+              x && (
+                <Link key={ad} href={`/bulten/${x.date}`} className="group block py-2">
+                  <span className="text-base text-gri">
+                    {ad}, {kisaTarih(x.date)}
+                  </span>
+                  <span className="mt-0.5 block text-xl font-extrabold leading-snug tracking-tight decoration-2 underline-offset-4 group-hover:underline">{x.subject}</span>
+                </Link>
+              ),
+          )}
+        </nav>
+        <p className="mt-12 max-w-metin text-base text-gri">Haberleri yapay zekâ seçip yazar ve kaynağıyla karşılaştırır, yine de hata olabilir. Önemli kararlardan önce kaynağı kontrol edin. Etki puanı tahminidir.</p>
+      </div>
+    </>
+  );
+}

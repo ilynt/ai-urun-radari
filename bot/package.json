@@ -1,0 +1,22 @@
+{
+  "name": "ai-urun-radari",
+  "version": "5.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AI Ürün Radarı botu: Google Apps Script ile günlük Türkçe AI ürün bülteni",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"test/unit/**/*.test.mjs\"",
+    "build": "node tools/build-final.mjs",
+    "test:dist": "node tools/build-final.mjs --test",
+    "site-dev": "node tools/site-dev.mjs"
+  },
+  "devDependencies": {
+    "@google/clasp": "3.4.1",
+    "@types/google-apps-script": "2.0.19",
+    "@xmldom/xmldom": "0.9.12",
+    "typescript": "7.1.2"
+  }
+}

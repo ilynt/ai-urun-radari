@@ -1,0 +1,19 @@
+# AI Ürün Radarı
+
+> Yeni AI ürünlerini her iş günü akşamı Türkçe özetleyen ücretsiz e-posta bülteni. Ilynt Labs yayımlar. Eski adı: Sinyra Labs.
+> (A free Turkish-language weekday newsletter about new AI products, published by Ilynt Labs. Formerly Sinyra Labs.)
+
+- Dil: Türkçe
+- Sıklık: Pazartesiden cumaya, 18:00 ile 19:00 arasında (Türkiye saati)
+- Kapsam: yeni modeller, ürünler, sürümler, özellikler, fiyat ve erişim değişiklikleri
+- Kaynaklar: 39 kaynak. Şirketlerin duyuru sayfaları (OpenAI, Google, Anthropic, Meta, Microsoft, AWS, Mistral, xAI, NVIDIA, Apple) ve teknoloji yayınları
+- Yöntem: Haberler yapay zekâ ile sınıflandırılır, aynı olayı anlatanlar birleştirilir, kaynak sayfası okunarak Türkçe yazılır ve metin kaynağıyla karşılaştırılır. Her haberde kaynak bağlantısı vardır. Etki puanı (100 üzerinden) tahminidir.
+
+## Sayfalar
+
+- [Kayıt ve son bülten](https://radar.ilyntlabs.com/)
+- [Bülten arşivi](https://radar.ilyntlabs.com/arsiv)
+- [Nasıl çalışır](https://radar.ilyntlabs.com/nasil-calisir)
+- [Gizlilik](https://radar.ilyntlabs.com/gizlilik)
+
+İletişim: bilal@ilyntlabs.com

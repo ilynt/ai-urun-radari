@@ -1,0 +1,107 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 1.5rem;
+  }
+  body {
+    @apply bg-white font-sans text-murekkep antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    font-weight: 800;
+    letter-spacing: -0.022em;
+  }
+  p,
+  li {
+    text-wrap: pretty;
+  }
+  .bg-murekkep :focus-visible,
+  .bg-murekkep:focus-visible {
+    outline-color: #ffc02e;
+  }
+  ::selection {
+    background: #14213a;
+    color: #ffc02e;
+  }
+  :focus-visible {
+    outline: 3px solid #1550c0;
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+}
+
+@layer components {
+  .sayfa {
+    @apply mx-auto w-full max-w-sayfa px-5 sm:px-8;
+  }
+  .baslik-1 {
+    font-size: clamp(2.35rem, 5.2vw, 4rem);
+    line-height: 1.03;
+    letter-spacing: -0.035em;
+  }
+  .baslik-2 {
+    font-size: clamp(1.7rem, 3vw, 2.35rem);
+    line-height: 1.12;
+  }
+  .baglanti {
+    @apply font-semibold text-mavi underline decoration-mavi/40 underline-offset-4 hover:decoration-mavi;
+  }
+  .dugme {
+    @apply inline-flex min-h-[48px] items-center justify-center rounded-md px-6 text-[1.0625rem] font-bold transition-colors;
+  }
+  .alan {
+    @apply w-full rounded-md border border-[#8b97ab] bg-white px-3.5 py-3 text-[1.0625rem] text-murekkep;
+  }
+  .alan:focus-visible {
+    outline-offset: 0;
+  }
+  .yazi > * + * {
+    margin-top: 1em;
+  }
+  .yazi h2 {
+    margin-top: 2.2em;
+    font-size: 1.4rem;
+    line-height: 1.25;
+  }
+  .yazi h2 + * {
+    margin-top: 0.6em;
+  }
+
+  /* Süzgeç: her nokta o gün taranan bir haber. */
+  .nokta {
+    width: clamp(10px, 1.3vw, 15px);
+    height: clamp(10px, 1.3vw, 15px);
+    border-radius: 999px;
+    background: #14213a;
+    transition:
+      transform 0.55s cubic-bezier(0.3, 0, 0.1, 1),
+      opacity 0.55s;
+    transition-delay: calc(var(--g) * 1ms);
+  }
+  .nokta[data-elendi="true"] {
+    transform: scale(0.36);
+    opacity: 0.42;
+  }
+  .nokta[data-secildi="true"] {
+    transform: scale(1.45);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nokta {
+    transition: none;
+  }
+}
