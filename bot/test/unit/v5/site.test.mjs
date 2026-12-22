@@ -158,3 +158,19 @@ test('Mail: başlıklar etiketli, her kaynak bağlantısı kendi adını taşır
   assert.match(m.htmlBody, /<h1 /); assert.equal((m.htmlBody.match(/<h3 /g) || []).length, 2); assert.doesNotMatch(m.htmlBody, /Kaynağı oku|Kullanıma açık/); assert.match(m.htmlBody, /Önizleme/); assert.match(m.htmlBody, /radar\.example\.com\/arsiv/);
   assert.ok(m.htmlBody.split('\n').every((x) => x.length < 6000));
 });
+test('Günlük sınır dolunca abone olan ve olmayan adres aynı yanıtı alır', () => {
+  const g = run({ properties: { AI_FI_V5_SIGNUPS: '2026-12-21|100' } });
+  assert.deepEqual(signup(g, { email: 'a@example.com' }), signup(g));
+});
+test('Listeden çıkmış kişi yeniden kaydolursa notunda belirtilir', () => {
+  const g = run(); g.book[LIST][1][6] = 'HAYIR'; signup(g, { email: 'a@example.com', note: 'Merhaba' });
+  assert.equal(g.book[EXTRA].at(-1)[5], '[Daha önce listeden çıkmıştı] Merhaba'); signup(g); assert.equal(g.book[EXTRA].at(-1)[5], '');
+});
+test('Bildirim hatası yazılmış kaydı başarısız göstermez', () => {
+  const g = run(); g.eval('MailApp.getRemainingDailyQuota = function() { throw new Error("geçici hata"); }');
+  assert.equal(signup(g).status, 'pending'); assert.equal(g.book[EXTRA].length, 2);
+});
+test('Mail hazırlandıktan sonra site ayarı silinirse çıkış bağlantısı mail adresine gider', () => {
+  const g = run(), m = { htmlBody: '<a href="%%LISTEDEN_CIK%%">', body: '%%LISTEDEN_CIK%%' }; g.ctx.PropertiesService.getScriptProperties().deleteProperty('SITE_SECRET');
+  assert.match(g.ctx.personalize(m, 'a@example.com').body, /^mailto:.+@.+\?subject=/);
+});

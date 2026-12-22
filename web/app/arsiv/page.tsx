@@ -3,11 +3,12 @@ import Link from "next/link";
 import { Baslik } from "@/components/baslik";
 import { BultenListesi } from "@/components/bulten-listesi";
 import { KayitFormu } from "@/components/kayit-formu";
-import { ayYil } from "@/lib/bicim";
+import { adresler, ayYil } from "@/lib/bicim";
 import { getBultenler } from "@/lib/radar";
 
 export const revalidate = 3600;
-export const metadata: Metadata = { title: "Bülten arşivi", description: "AI Ürün Radarı'nın gönderilmiş bütün bültenleri, günü gününe.", alternates: { canonical: "/arsiv" } };
+export const maxDuration = 60;
+export const metadata: Metadata = { title: "Yapay zekâ bülteni arşivi", description: "OpenAI, Google, Anthropic, Meta ve diğerlerinin yeni yapay zekâ ürünleri: AI Ürün Radarı'nın gönderilmiş bütün bültenleri, günü gününe.", alternates: adresler("/arsiv") };
 
 export default async function Arsiv() {
   const bultenler = await getBultenler();
@@ -36,8 +37,8 @@ export default async function Arsiv() {
           .
         </p>
       )}
-        <section className="mt-16 bg-sis p-6 sm:p-9">
-          <h2 className="mb-4 text-2xl">Her akşam gelen kutunuzda olsun</h2>
+        <section className="mt-16 rounded-lg bg-sis p-6 sm:p-9">
+          <h2 className="mb-4 text-2xl">Her iş günü akşamı gelen kutunuzda olsun</h2>
           <KayitFormu satir />
         </section>
       </div>

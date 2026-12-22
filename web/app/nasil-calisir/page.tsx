@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { Baslik } from "@/components/baslik";
 import { KayitFormu } from "@/components/kayit-formu";
+import { adresler } from "@/lib/bicim";
 import { feedbackMail, LAB_NAME, LAB_URL, SOURCE_COUNT } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Nasıl çalışır",
   description: `AI Ürün Radarı ${SOURCE_COUNT} kaynağı nasıl tarıyor, haberleri nasıl seçiyor, Türkçe metni nasıl yazıp denetliyor?`,
-  alternates: { canonical: "/nasil-calisir" },
+  alternates: adresler("/nasil-calisir"),
 };
 
 const ADIMLAR = [
@@ -54,8 +55,8 @@ export default function NasilCalisir() {
             adına Bilal Abiç geliştiriyor. Ilynt Labs&apos;in eski adı Sinyra Labs.
           </p>
         </section>
-        <section className="mt-14 bg-sis p-6 sm:p-9">
-          <h2 className="mb-4 text-2xl">Her akşam gelen kutunuzda olsun</h2>
+        <section className="mt-14 rounded-lg bg-sis p-6 sm:p-9">
+          <h2 className="mb-4 text-2xl">Her iş günü akşamı gelen kutunuzda olsun</h2>
           <KayitFormu satir />
         </section>
       </div>

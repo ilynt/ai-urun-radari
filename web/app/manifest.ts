@@ -8,9 +8,13 @@ export default function manifest(): MetadataRoute.Manifest {
     description: SITE_DESCRIPTION,
     start_url: "/",
     display: "standalone",
-    background_color: "#ffffff",
+    background_color: "#ffc02e",
     theme_color: "#ffc02e",
     lang: "tr",
-    icons: [{ src: "/apple-icon", sizes: "180x180", type: "image/png" }],
+    icons: [
+      { src: "/simge/192", sizes: "192x192", type: "image/png" },
+      { src: "/simge/512", sizes: "512x512", type: "image/png" },
+      { src: "/simge/512-maskable", sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
   };
 }

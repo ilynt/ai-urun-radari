@@ -31,25 +31,30 @@ export type BultenOzeti = { date: string; subject: string; summary: string; coun
 
 export const BULTEN_TAG = "bultenler";
 export const isDate = (s: string) => /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(s);
-export const isConfigured = () => !!process.env.RADAR_API_URL && !!process.env.RADAR_SECRET;
+// Panele yapıştırırken kalan boşluk bağlantıyı bozmasın.
+const ayar = () => ({ url: process.env.RADAR_API_URL?.trim() ?? "", secret: process.env.RADAR_SECRET?.trim() ?? "" });
+export const isConfigured = () => !!ayar().url && !!ayar().secret;
 
 async function call<T>(payload: Record<string, unknown>): Promise<T> {
-  const res = await fetch(process.env.RADAR_API_URL!, {
+  const { url, secret } = ayar();
+  const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ...payload, secret: process.env.RADAR_SECRET }),
+    body: JSON.stringify({ ...payload, secret }),
     cache: "no-store",
     signal: AbortSignal.timeout(20_000),
   });
   if (!res.ok) throw new Error(`Radar API: HTTP ${res.status}`);
+  if (!res.headers.get("content-type")?.includes("json")) throw new Error("Radar API: JSON yerine sayfa döndü. Adres /exec ile mi bitiyor, erişim Herkes mi?");
   return (await res.json()) as T;
 }
 
-/** Okuma istekleri geçici hatada bir kez daha denenir. Kayıt ve çıkış yinelenmez. */
+/** Okuma istekleri geçici hatada bir kez daha denenir; zaman aşımında denenmez. Kayıt ve çıkış yinelenmez. */
 async function oku<T>(payload: Record<string, unknown>): Promise<T> {
   try {
     return await call<T>(payload);
-  } catch {
+  } catch (e) {
+    if (e instanceof Error && e.name === "TimeoutError") throw e;
     return call<T>(payload);
   }
 }
@@ -122,7 +127,8 @@ export async function kaydet(d: { email: string; name: string; interests: string
   try {
     const r = await call<{ ok: boolean; error?: string }>({ action: "signup", ...d });
     return r.ok ? "ok" : r.error === "invalid_fields" ? "invalid" : "failed";
-  } catch {
+  } catch (e) {
+    console.error(e instanceof Error ? e.message : e);
     return "failed";
   }
 }
@@ -132,7 +138,8 @@ export async function listedenCik(token: string): Promise<"ok" | "invalid" | "fa
   try {
     const r = await call<{ ok: boolean; error?: string }>({ action: "leave", token });
     return r.ok ? "ok" : r.error === "invalid_token" ? "invalid" : "failed";
-  } catch {
+  } catch (e) {
+    console.error(e instanceof Error ? e.message : e);
     return "failed";
   }
 }

@@ -17,6 +17,11 @@ export function KayitAlani({ satir }: { satir?: boolean }) {
     e.preventDefault();
     if (durum === "gonderiliyor") return;
     const f = new FormData(e.currentTarget);
+    if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(String(f.get("email") ?? "").trim())) {
+      setDurum("gecersiz");
+      eposta.current?.focus();
+      return;
+    }
     setDurum("gonderiliyor");
     try {
       const res = await fetch("/api/kayit", {
@@ -40,7 +45,7 @@ export function KayitAlani({ satir }: { satir?: boolean }) {
     return (
       <div ref={tamam} tabIndex={-1} role="status" className={satir ? "max-w-metin outline-none" : "rounded-lg bg-white p-6 outline-none sm:p-7"}>
         <p className="text-2xl font-extrabold tracking-tight">Kaydınızı aldık</p>
-        <p className="mt-3">Kaydınızı onayladıktan sonraki ilk iş günü akşamı bülten gelen kutunuzda olur. Görünmezse spam klasörüne de bakın.</p>
+        <p className="mt-3">Ayrıca onay e-postası göndermiyoruz. Kaydınızı biz onayladıktan sonraki ilk iş günü akşamı bülten gelen kutunuzda olur. Göremezseniz spam klasöründe “AI Ürün Radarı” diye arayın.</p>
         {!satir && (
           <p className="mt-3">
             O zamana kadar{" "}
@@ -55,7 +60,7 @@ export function KayitAlani({ satir }: { satir?: boolean }) {
 
   const hataId = `${id}-hata`;
   const alan = (
-    <input ref={eposta} id={`${id}-e`} name="email" type="email" required maxLength={200} autoComplete="email" inputMode="email" placeholder="ad@ornek.com" aria-describedby={hataId} aria-invalid={durum === "gecersiz"} className="alan" />
+    <input ref={eposta} id={`${id}-e`} name="email" type="email" required maxLength={200} autoComplete="email" inputMode="email" placeholder="ad@ornek.com" onChange={() => durum !== "gonderiliyor" && setDurum("bos")} aria-describedby={hataId} aria-invalid={durum === "gecersiz"} className="alan" />
   );
   const dugme = (
     <button type="submit" aria-disabled={durum === "gonderiliyor"} className={`dugme shrink-0 bg-murekkep text-white hover:bg-[#263a61] aria-disabled:cursor-wait aria-disabled:opacity-70 ${satir ? "" : "w-full"}`}>
@@ -68,7 +73,7 @@ export function KayitAlani({ satir }: { satir?: boolean }) {
     </label>
   );
   return (
-    <form onSubmit={gonder} className={`relative ${satir ? "max-w-xl" : "rounded-lg bg-white p-6 sm:p-7"}`}>
+    <form noValidate onSubmit={gonder} className={`relative ${satir ? "max-w-xl" : "rounded-lg bg-white p-6 sm:p-7"}`}>
       {satir ? (
         <>
           {etiket}
@@ -84,14 +89,20 @@ export function KayitAlani({ satir }: { satir?: boolean }) {
             {etiket}
             {alan}
           </div>
-          <details>
-            <summary className="flex min-h-[44px] cursor-pointer items-center text-base font-semibold text-mavi underline decoration-mavi/40 underline-offset-4">Kendinizden bahsedin (isteğe bağlı)</summary>
+          <details className="group">
+            <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 text-base font-semibold [&::-webkit-details-marker]:hidden">
+              Kendinizden bahsedin (isteğe bağlı)
+              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-45 motion-reduce:transition-none">
+                <path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+            </summary>
+            <p className="text-base text-gri">Bülteni geliştirmek için soruyoruz, herkese aynı bülten gidiyor.</p>
             <label htmlFor={`${id}-a`} className="mb-1.5 mt-2 block text-base font-semibold">
               Adınız
             </label>
             <input id={`${id}-a`} name="name" maxLength={80} autoComplete="name" className="alan" />
             <fieldset className="mt-4">
-              <legend className="text-base font-semibold">Neyle ilgileniyorsunuz?</legend>
+              <legend className="text-base font-semibold">Hangisi size uyuyor?</legend>
               {INTERESTS.map((x) => (
                 <label key={x} className="flex min-h-[44px] items-center gap-3 text-base">
                   <input type="checkbox" name="interests" value={x} className="h-5 w-5 accent-murekkep" />
@@ -100,7 +111,7 @@ export function KayitAlani({ satir }: { satir?: boolean }) {
               ))}
             </fieldset>
             <label htmlFor={`${id}-n`} className="mb-1.5 mt-3 block text-base font-semibold">
-              Eklemek istediğiniz bir şey
+              Notunuz veya öneriniz
             </label>
             <textarea id={`${id}-n`} name="note" rows={3} maxLength={1000} className="alan" />
           </details>
@@ -110,21 +121,33 @@ export function KayitAlani({ satir }: { satir?: boolean }) {
       <div aria-hidden="true" className="absolute -left-[9999px] top-0">
         <input name="website" tabIndex={-1} autoComplete="off" />
       </div>
-      <div id={hataId} role="alert" className="mt-3 text-base font-semibold text-[#8c2317] empty:hidden">
-        {durum === "gecersiz" && "E-posta adresinizi kontrol edip yeniden deneyin."}
-        {durum === "sinir" && "Kısa sürede çok fazla deneme yapıldı. On dakika sonra yeniden deneyin."}
+      <div id={hataId} role="alert" className="mt-3 text-base font-semibold text-[#8c2317] empty:mt-0">
+        {durum === "gecersiz" && "Geçerli bir e-posta adresi yazın, örneğin ad@ornek.com."}
+        {durum === "sinir" && (
+          <>
+            Kısa sürede çok fazla deneme yapıldı. On dakika sonra yeniden deneyin ya da{" "}
+            <a href={FORMS_URL} className="underline underline-offset-4">
+              Google Form ile kaydolun
+            </a>
+            .
+          </>
+        )}
         {durum === "hata" && (
           <>
             Kayıt şu an alınamadı.{" "}
             <a href={FORMS_URL} className="underline underline-offset-4">
               Google Form ile kaydolun
             </a>{" "}
-            ya da {CONTACT_EMAIL} adresine yazın.
+            ya da{" "}
+            <a href={`mailto:${CONTACT_EMAIL}`} className="underline underline-offset-4">
+              {CONTACT_EMAIL}
+            </a>{" "}
+            adresine yazın.
           </>
         )}
       </div>
       <p className={`mt-3 text-[0.9375rem] leading-snug ${satir ? "" : "text-gri"}`}>
-        Reklamsız. Tek tıkla çıkabilirsiniz.{" "}
+        Hafta içi akşamları, reklamsız. İstediğiniz zaman çıkabilirsiniz.{" "}
         <Link href="/gizlilik" className="underline underline-offset-4">
           Bilgilerinizi nasıl kullanıyoruz?
         </Link>

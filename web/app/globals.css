@@ -23,9 +23,12 @@
   li {
     text-wrap: pretty;
   }
-  .bg-murekkep :focus-visible,
-  .bg-murekkep:focus-visible {
-    outline-color: #ffc02e;
+  h1,
+  h2,
+  h3,
+  p,
+  li {
+    overflow-wrap: break-word;
   }
   ::selection {
     background: #14213a;
@@ -36,6 +39,10 @@
     outline-offset: 2px;
     border-radius: 3px;
   }
+  /* Koyu alanın içindekiler sarı, koyu düğmenin kendisi (açık zeminde durur) mavi halka alır. */
+  .bg-murekkep :focus-visible {
+    outline-color: #ffc02e;
+  }
 }
 
 @layer components {
@@ -43,7 +50,7 @@
     @apply mx-auto w-full max-w-sayfa px-5 sm:px-8;
   }
   .baslik-1 {
-    font-size: clamp(2.35rem, 5.2vw, 4rem);
+    font-size: clamp(2.1rem, 1.35rem + 3.6vw, 4rem);
     line-height: 1.03;
     letter-spacing: -0.035em;
   }
@@ -58,7 +65,7 @@
     @apply inline-flex min-h-[48px] items-center justify-center rounded-md px-6 text-[1.0625rem] font-bold transition-colors;
   }
   .alan {
-    @apply w-full rounded-md border border-[#8b97ab] bg-white px-3.5 py-3 text-[1.0625rem] text-murekkep;
+    @apply w-full rounded-md border border-[#5c6a82] bg-white px-3.5 py-3 text-[1.0625rem] text-murekkep placeholder:text-[#5c6a82] aria-[invalid=true]:border-[#8c2317];
   }
   .alan:focus-visible {
     outline-offset: 0;

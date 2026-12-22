@@ -62,7 +62,7 @@ export function BultenGovde({ bulten }: { bulten: Bulten }) {
       {gruplar.map((g) => (
         <section key={g.ad} className={sira}>
           <h2 className="text-xl">{g.ad}</h2>
-          <div className="space-y-9">
+          <div className="space-y-8 [&>*+*]:border-t [&>*+*]:border-cizgi [&>*+*]:pt-8">
             {g.haberler.map((h) => (
               <HaberMetni key={h.link + h.title} h={h} />
             ))}

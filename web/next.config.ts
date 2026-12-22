@@ -5,12 +5,12 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       // Eski adresler yeni alan adına taşındı.
-      ...["sinyra.bilalabic.com", "sinyra-labs.vercel.app"].map((host) => ({
-        source: "/:path*",
-        has: [{ type: "host" as const, value: host }],
-        destination: "https://radar.ilyntlabs.com/:path*",
-        permanent: true,
-      })),
+      ...["sinyra.bilalabic.com", "sinyra-labs.vercel.app", "ai-urun-radari.vercel.app"].flatMap((host) =>
+        [
+          ["/hakkinda", "/nasil-calisir"],
+          ["/:path*", "/:path*"],
+        ].map(([source, yol]) => ({ source, has: [{ type: "host" as const, value: host }], destination: `https://radar.ilyntlabs.com${yol}`, permanent: true })),
+      ),
       { source: "/hakkinda", destination: "/nasil-calisir", permanent: true },
     ];
   },

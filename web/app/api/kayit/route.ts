@@ -11,7 +11,7 @@ export async function POST(req: Request) {
   const b = await govde(req);
   if (!b) return Response.json({ error: "json" }, { status: 400 });
   if (metin(b.website, 200)) return Response.json({ ok: true }); // tuzak alan: yalnız botlar doldurur
-  if (sinirAsildi(req)) return Response.json({ error: "limit" }, { status: 429 });
+  if (sinirAsildi(req, "kayit")) return Response.json({ error: "limit" }, { status: 429 });
 
   const email = metin(b.email, 201).toLowerCase();
   if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email) || email.length > 200) return Response.json({ error: "invalid" }, { status: 422 });

@@ -46,7 +46,7 @@ export function Suzgec({ sayilar, gun, kaynak }: { sayilar: Sayilar; gun: string
   }, []);
 
   const asamalar = [
-    { sayi: candidates, ad: "taze haber", not: `${kaynak} kaynaktan toplandı.` },
+    { sayi: candidates, ad: "taranan haber", not: `${kaynak} kaynaktan toplandı.` },
     { sayi: productNews, ad: "ürün haberi", not: "Rehberler, söylentiler, yatırım ve araştırma haberleri elendi." },
     { sayi: events, ad: "ayrı gelişme", not: "Aynı olayı anlatan haberler birleştirildi, etkisi düşük kalanlar elendi." },
     { sayi: published, ad: "bültende", not: "En önemlileri seçildi, kaynağı okunarak Türkçe yazıldı." },
@@ -75,13 +75,15 @@ export function Suzgec({ sayilar, gun, kaynak }: { sayilar: Sayilar; gun: string
             }}
             className={`rounded-md border-2 border-murekkep px-3 py-2 text-left transition-colors ${asama === i ? "bg-murekkep text-white" : "hover:bg-murekkep/10"}`}
           >
-            <span className="block text-2xl font-extrabold tabular-nums tracking-tight">{a.sayi}</span>
+            <span className="block text-2xl font-extrabold tabular-nums tracking-tight">{a.sayi}</span>{" "}
             <span className="block text-base font-semibold leading-snug">{a.ad}</span>
           </button>
         ))}
       </div>
-      <p aria-live={elleSecildi ? "polite" : "off"} className="mt-3 min-h-[3.2em]">
-        {asamalar[asama].not}
+      <p className="mt-3 min-h-[4.8em] sm:min-h-[3.2em]">{asamalar[asama].not}</p>
+      {/* Kendiliğinden oynayan geçiş okunmaz; yalnız kullanıcı aşama seçince duyurulur. */}
+      <p className="sr-only" aria-live="polite">
+        {elleSecildi ? `${asamalar[asama].sayi} ${asamalar[asama].ad}. ${asamalar[asama].not}` : ""}
       </p>
     </section>
   );

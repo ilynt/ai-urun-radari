@@ -1,8 +1,8 @@
 export const SITE_URL = "https://radar.ilyntlabs.com";
 export const SITE_NAME = "AI Ürün Radarı";
-export const SITE_TITLE = "AI Ürün Radarı: her iş günü Türkçe AI ürün bülteni";
+export const SITE_TITLE = "AI Ürün Radarı: Türkçe günlük yapay zekâ bülteni";
 export const SITE_DESCRIPTION =
-  "OpenAI, Google, Anthropic, Meta ve diğerlerinin yeni ürünlerini her iş günü akşamı Türkçe özetleyen ücretsiz e-posta bülteni. 39 kaynak taranır, yalnız gerçek ürün haberleri seçilir.";
+  "OpenAI, Google, Anthropic ve diğerlerinin yeni yapay zekâ ürünlerini her iş günü akşamı Türkçe özetleyen ücretsiz e-posta bülteni.";
 export const LAB_NAME = "Ilynt Labs";
 export const LAB_URL = "https://ilyntlabs.com";
 export const FORMS_URL = "https://forms.gle/mWKvXgTJbZNVwHKk9";

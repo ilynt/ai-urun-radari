@@ -24,11 +24,12 @@ async function aramaMotorlarinaBildir(date: string) {
 
 // Bot yeni bülteni arşive yazınca çağırır; site bekletmeden güncellenir.
 export async function POST(req: Request) {
-  const secret = process.env.RADAR_SECRET;
+  const secret = process.env.RADAR_SECRET?.trim();
   const given = Buffer.from(req.headers.get("authorization") ?? "");
   const want = Buffer.from(`Bearer ${secret}`);
   if (!secret || given.length !== want.length || !timingSafeEqual(given, want)) return Response.json({ error: "unauthorized" }, { status: 401 });
   revalidateTag(BULTEN_TAG);
+  ["/", "/arsiv", "/rss.xml", "/sitemap.xml"].forEach((yol) => revalidatePath(yol));
   const date = (await govde(req))?.date;
   if (typeof date === "string" && isDate(date)) {
     revalidateTag(gunEtiketi(date));

@@ -6,11 +6,12 @@ import { BultenGovde } from "@/components/bulten-govde";
 import { JsonLd } from "@/components/json-ld";
 import { KayitFormu } from "@/components/kayit-formu";
 import { Paylas } from "@/components/paylas";
-import { kisaTarih, uzunTarih, yayinZamani } from "@/lib/bicim";
+import { adresler, kirp, kisaTarih, tarihYil, uzunTarih, yayinZamani } from "@/lib/bicim";
 import { LAB_URL, SITE_NAME, SITE_URL } from "@/lib/constants";
 import { getBulten, getBultenler } from "@/lib/radar";
 
 export const revalidate = 3600;
+export const maxDuration = 60;
 type Props = { params: Promise<{ tarih: string }> };
 export async function generateStaticParams() {
   return (await getBultenler()).slice(0, 10).map((b) => ({ tarih: b.date }));
@@ -20,8 +21,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { tarih } = await params;
   const b = await getBulten(tarih);
   if (!b) return { title: "Bülten bulunamadı" };
-  const title = `${b.subject} (${kisaTarih(b.date)})`;
-  return { title, description: b.summary.slice(0, 200), alternates: { canonical: `/bulten/${b.date}` }, openGraph: { type: "article", locale: "tr_TR", siteName: SITE_NAME, title, description: b.summary, publishedTime: yayinZamani(b.date) } };
+  const title = `${b.subject} (${tarihYil(b.date)})`;
+  return { title: { absolute: title }, description: kirp(b.summary), alternates: adresler(`/bulten/${b.date}`), openGraph: { type: "article", locale: "tr_TR", siteName: SITE_NAME, title, description: b.summary, publishedTime: yayinZamani(b.date) } };
 }
 
 export default async function BultenSayfasi({ params }: Props) {
@@ -35,6 +36,7 @@ export default async function BultenSayfasi({ params }: Props) {
   return (
     <>
       <JsonLd data={{ "@type": "NewsArticle", headline: b.subject, description: b.summary, datePublished: yayinZamani(b.date), inLanguage: "tr", url, mainEntityOfPage: url, image: `${url}/opengraph-image`, isPartOf: { "@id": `${SITE_URL}/#website` }, author: { "@id": `${LAB_URL}/#organization` }, publisher: { "@id": `${LAB_URL}/#organization` } }} />
+      <JsonLd data={{ "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Bültenler", item: `${SITE_URL}/arsiv` }, { "@type": "ListItem", position: 2, name: tarihYil(b.date), item: url }] }} />
       <article>
       <Baslik
         ust={
@@ -49,7 +51,7 @@ export default async function BultenSayfasi({ params }: Props) {
       <div className="sayfa pt-12 sm:pt-16">
         <BultenGovde bulten={b} />
         <p className="mt-12 max-w-metin text-base text-gri">
-          Haberleri yapay zekâ seçip yazar ve kaynağıyla karşılaştırır, yine de hata olabilir. Önemli kararlardan önce kaynağı kontrol edin. Etki puanı tahminidir.{" "}
+          {b.counts.candidates > 0 && `Bu bülten için ${b.counts.sources} kaynaktan ${b.counts.candidates} haber tarandı. `}Haberleri yapay zekâ seçip yazar ve kaynağıyla karşılaştırır, yine de hata olabilir. Önemli kararlardan önce kaynağı kontrol edin. Etki puanı tahminidir.{" "}
           <Link href="/nasil-calisir" className="baglanti">
             Nasıl seçip yazdığımızı okuyun
           </Link>
@@ -58,9 +60,9 @@ export default async function BultenSayfasi({ params }: Props) {
       </div>
       </article>
       <div className="sayfa pb-12 sm:pb-16">
-        <aside aria-label="Kayıt ve paylaşım" className="mt-14 grid gap-8 bg-sis p-6 sm:p-9 lg:grid-cols-2">
+        <aside aria-label="Kayıt ve paylaşım" className="mt-14 grid gap-8 rounded-lg bg-sis p-6 sm:p-9 lg:grid-cols-2">
           <div>
-            <h2 className="mb-4 text-2xl">Her akşam gelen kutunuzda olsun</h2>
+            <h2 className="mb-4 text-2xl">Her iş günü akşamı gelen kutunuzda olsun</h2>
             <KayitFormu satir />
           </div>
           <div>
@@ -69,14 +71,14 @@ export default async function BultenSayfasi({ params }: Props) {
             <Paylas url={url} metin={`${b.subject}. AI Ürün Radarı, ${kisaTarih(b.date)}:`} />
           </div>
         </aside>
-        <nav aria-label="Diğer günler" className="mt-12 grid gap-6 border-t border-cizgi pt-6 sm:grid-cols-2">
+        {(eski || yeni) && <nav aria-label="Diğer günler" className="mt-12 grid gap-6 border-t border-cizgi pt-6 sm:grid-cols-2">
           {[
             { x: eski, ad: "Önceki bülten" },
             { x: yeni, ad: "Sonraki bülten" },
           ].map(
             ({ x, ad }) =>
               x && (
-                <Link key={ad} href={`/bulten/${x.date}`} className="group block py-2">
+                <Link key={ad} href={`/bulten/${x.date}`} className={`group block py-2 ${x === yeni ? "sm:col-start-2 sm:text-right" : ""}`}>
                   <span className="text-base text-gri">
                     {ad}, {kisaTarih(x.date)}
                   </span>
@@ -84,7 +86,7 @@ export default async function BultenSayfasi({ params }: Props) {
                 </Link>
               ),
           )}
-        </nav>
+        </nav>}
       </div>
     </>
   );

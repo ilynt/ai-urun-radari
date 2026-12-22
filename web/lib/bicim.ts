@@ -2,6 +2,11 @@ const opts = { timeZone: "UTC" } as const;
 const at = (date: string) => new Date(`${date}T12:00:00Z`);
 export const uzunTarih = (d: string) => at(d).toLocaleDateString("tr-TR", { ...opts, day: "numeric", month: "long", year: "numeric", weekday: "long" });
 export const kisaTarih = (d: string) => at(d).toLocaleDateString("tr-TR", { ...opts, day: "numeric", month: "long" });
+export const tarihYil = (d: string) => at(d).toLocaleDateString("tr-TR", { ...opts, day: "numeric", month: "long", year: "numeric" });
+/** Arama sonucu açıklaması: kelime ortasında kesilmez. */
+export const kirp = (s: string, max = 158) => (s.length <= max ? s : `${s.slice(0, max).replace(/[\s,;:.]+\S*$/, "")}…`);
+/** Sayfanın asıl adresi ve RSS bağlantısı. */
+export const adresler = (yol: string) => ({ canonical: yol, types: { "application/rss+xml": [{ url: "/rss.xml", title: "AI Ürün Radarı" }] } });
 export const gunAdi = (d: string) => at(d).toLocaleDateString("tr-TR", { ...opts, weekday: "long" });
 export const ayYil = (d: string) => at(d).toLocaleDateString("tr-TR", { ...opts, month: "long", year: "numeric" });
 /** Yalnız http(s) adresleri bağlantı olur. */

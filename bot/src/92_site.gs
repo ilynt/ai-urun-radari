@@ -106,18 +106,23 @@ function registerSignup(d) {
   const lock = LockService.getUserLock();
   if (!lock.tryLock(8000)) return {ok: false, error: 'busy'};
   try {
-    const rows = subscriberRows();
-    const state = function(r) { return String(r[6] || '').trim().toUpperCase(); };
-    // Aktif ya da onay bekleyen adres yeniden eklenmez. Listeden çıkmış kişi yeniden başvurabilir.
-    if (rows.slice(1).some(function(r) { return String(r[1] || '').trim().toLowerCase() === email && (state(r) === 'EVET' || state(r) === ''); })) return {ok: true, status: 'exists'};
+    // Sınır önce: dolduğunda abone olan ve olmayan adres aynı yanıtı alır, liste dışarıdan yoklanamaz.
     const saved = String(props().getProperty(SITE.SIGNUP_KEY) || '').split('|'), used = saved[0] === localDate() ? Number(saved[1]) || 0 : 0;
     if (used >= SITE.SIGNUPS_PER_DAY) return {ok: false, error: 'busy'};
+    const rows = subscriberRows();
+    const state = function(r) { return String(r[6] || '').trim().toUpperCase(); };
+    // Aktif ya da onay bekleyen adres yeniden eklenmez. Listeden çıkmış kişi yeniden başvurabilir; notunda belirtilir.
+    const same = rows.slice(1).filter(function(r) { return String(r[1] || '').trim().toLowerCase() === email; });
+    if (same.some(function(r) { return state(r) === 'EVET' || state(r) === ''; })) return {ok: true, status: 'exists'};
+    const note = (same.length ? '[Daha önce listeden çıkmıştı] ' : '') + String(d.note || '');
     const interests = (Array.isArray(d.interests) ? d.interests : []).slice(0, 8).map(function(x) { return String(x).slice(0, 60); }).join(', ');
-    signupSheet(true).appendRow([new Date(), email, sheetText(d.name, 80), sheetText(interests, 300), 'Web sitesi', sheetText(d.note, 1000), '']);
+    signupSheet(true).appendRow([new Date(), email, sheetText(d.name, 80), sheetText(interests, 300), 'Web sitesi', sheetText(note, 1000), '']);
     SpreadsheetApp.flush();
     props().setProperty(SITE.SIGNUP_KEY, localDate() + '|' + (used + 1));
-    const active = recipientsFromRows(rows).length;
-    if (used < SITE.SIGNUP_ALERTS && MailApp.getRemainingDailyQuota() > active + 5) notifySignup(rows.slice(1).filter(function(r) { return r[1] && state(r) === ''; }).length + 1);
+    // Kayıt yazıldı: bildirimdeki hata kaydı başarısız göstermesin.
+    try {
+      if (used < SITE.SIGNUP_ALERTS && MailApp.getRemainingDailyQuota() > recipientsFromRows(rows).length + 5) notifySignup(rows.slice(1).filter(function(r) { return r[1] && state(r) === ''; }).length + 1);
+    } catch (e) { Logger.log('Kayıt bildirimi hazırlanamadı: ' + e.message); }
     return {ok: true, status: 'pending'};
   } finally { lock.releaseLock(); }
 }
@@ -136,7 +141,7 @@ function leaveToken(email, secret) {
 /** Ortak bültendeki işareti kişiye özel bağlantıyla değiştirir. */
 function personalize(message, to) {
   if (message.htmlBody.indexOf(SITE.LEAVE_MARK) < 0) return message;
-  const url = siteReady() ? siteUrl() + '/cik?k=' + leaveToken(to) : signupUrl();
+  const url = siteReady() ? siteUrl() + '/cik?k=' + leaveToken(to) : 'mailto:' + contactEmail() + '?subject=' + encodeURIComponent('AI Ürün Radarı: listeden çıkar');
   return Object.assign({}, message, {htmlBody: message.htmlBody.split(SITE.LEAVE_MARK).join(url), body: message.body.split(SITE.LEAVE_MARK).join(url)});
 }
 /** Kodun sahibini iki sekmede de HAYIR yapar. */

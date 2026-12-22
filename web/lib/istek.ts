@@ -3,8 +3,8 @@ const EN_COK = 5;
 const istekler = new Map<string, number[]>();
 
 /** Sunucu örneği başına, IP'ye göre kaba sınır. Kesin sınır Apps Script tarafındadır (günlük kayıt sayısı). */
-export function sinirAsildi(req: Request) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "bilinmiyor";
+export function sinirAsildi(req: Request, alan: "kayit" | "cik") {
+  const ip = `${alan} ${req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "bilinmiyor"}`;
   const now = Date.now();
   const son = (istekler.get(ip) ?? []).filter((t) => now - t < PENCERE_MS);
   son.push(now);

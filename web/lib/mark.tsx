@@ -1,17 +1,13 @@
 /** Dokuz haberden biri seçilir: küçük noktalar elenen, büyük nokta maile giren haber. next/og ile de çizilir. */
-export function Mark({ size, ink = "#14213a" }: { size: number; ink?: string }) {
-  const u = size / 24;
+export function Mark({ size, ink = "#14213a", kucuk }: { size: number; ink?: string; kucuk?: boolean }) {
+  // Sekme simgesi 16 piksele kadar küçülür: noktalar orada erimesin diye irileşir ve koyulaşır.
+  const [r, buyukR, opaklik] = kucuk ? [2, 4.2, 0.8] : [1.4, 3.7, 0.55];
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", width: size, height: size }}>
+    <svg width={size} height={size} viewBox="0 0 24 24">
       {Array.from({ length: 9 }, (_, i) => {
         const buyuk = i === 5;
-        const d = (buyuk ? 7.4 : 2.8) * u;
-        return (
-          <div key={i} style={{ width: 8 * u, height: 8 * u, display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <div style={{ width: d, height: d, borderRadius: d, background: ink, opacity: buyuk ? 1 : 0.55 }} />
-          </div>
-        );
+        return <circle key={i} cx={4 + (i % 3) * 8} cy={4 + Math.floor(i / 3) * 8} r={buyuk ? buyukR : r} fill={ink} opacity={buyuk ? 1 : opaklik} />;
       })}
-    </div>
+    </svg>
   );
 }

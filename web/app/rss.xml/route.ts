@@ -3,6 +3,7 @@ import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/constants";
 import { getBultenler } from "@/lib/radar";
 
 export const revalidate = 3600;
+export const maxDuration = 60;
 const x = (s: string) => s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/[<>&'"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export async function GET() {

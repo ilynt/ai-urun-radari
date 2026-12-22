@@ -14,7 +14,7 @@ Tetikleyici her gün 18.00-19.00 arasında `runDailyIntelligence` işlevini ça�
 6. **Yazım** (`70_language`, `72_write`): model kaynak sayfayı okuyup Türkçe başlık, özet ve "neden önemli" yazar. Aynı terim sözlüğü hem yazımda hem denetimde kullanılır.
 7. **Doğrulama** (`72_write`): ikinci bir model çağrısı metni kaynakla karşılaştırır. Kaynağa uymayan haber düzeltilir ya da çıkarılır.
 8. **Rapor ve gönderim** (`80_report`, `85_render`, `90_deliver`): konu satırı ve özet yazılır, bülten tek tek gönderilir. Yarıda kesilen gönderim kaldığı yerden sürer; kimseye iki kez gitmez.
-9. **Site** (`92_site`): bülten arşive yazılır ve siteye haber verilir.
+9. **Site** (`92_site`): bülten, mail hazırlanmadan hemen önce arşive yazılır ve siteye haber verilir. Böylece maildeki "Sitede oku" bağlantısı gönderim anında çalışır.
 
 ## Modüller
 

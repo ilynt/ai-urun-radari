@@ -15,7 +15,7 @@ export function BultenListesi({ bultenler, ozet }: { bultenler: BultenOzeti[]; o
           </p>
           <div>
             <h3 className="text-xl leading-snug">
-              <Link href={`/bulten/${b.date}`} className="decoration-2 underline-offset-4 after:absolute after:inset-0 group-hover:underline">
+              <Link href={`/bulten/${b.date}`} prefetch={false} className="decoration-2 underline-offset-4 after:absolute after:inset-0 group-hover:underline">
                 {b.subject}
               </Link>
             </h3>

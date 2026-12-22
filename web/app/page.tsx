@@ -6,14 +6,15 @@ import { JsonLd } from "@/components/json-ld";
 import { KayitFormu } from "@/components/kayit-formu";
 import { Paylas } from "@/components/paylas";
 import { Suzgec } from "@/components/suzgec";
-import { kisaTarih, uzunTarih } from "@/lib/bicim";
+import { adresler, kisaTarih, uzunTarih } from "@/lib/bicim";
 import { feedbackMail, SITE_URL, SOURCE_COUNT } from "@/lib/constants";
 import { denemeSayisi } from "@/lib/deneme-sayisi";
 import { getBulten, getBultenler } from "@/lib/radar";
 import { SSS } from "@/lib/sss";
 
 export const revalidate = 3600;
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export const maxDuration = 60;
+export const metadata: Metadata = { alternates: adresler("/") };
 
 const GIRER = ["Yeni model, ürün ve sürümler", "Var olan ürünlere gelen yeni özellikler", "Fiyat, sınır ve erişim değişiklikleri", "Kullanımdan kaldırılan modeller ve ürünler"];
 const GIRMEZ = ["Yatırım ve satın alma haberleri", "Söylentiler ve tahminler", "“Nasıl yapılır” rehberleri, müşteri hikâyeleri", "Son 45 günde gönderdiğimiz gelişmeler"];
@@ -33,7 +34,7 @@ export default async function AnaSayfa() {
             <div>
               <h1 className="baslik-1">AI dünyasında bugün ne çıktı?</h1>
               <p className="mt-5 max-w-[34rem] text-lg leading-relaxed sm:text-xl sm:leading-relaxed">
-                AI Ürün Radarı; OpenAI, Google, Anthropic, Meta ve diğerlerinin yeni ürünlerini her iş günü akşamı Türkçe özetleyen ücretsiz bir e-posta bülteni. Neyin değiştiğini, neden önemli olduğunu ve kimlerin kullanabildiğini birkaç dakikada okuyun.
+                AI Ürün Radarı; OpenAI, Google, Anthropic, Meta ve diğerlerinin yeni yapay zekâ ürünlerini her iş günü akşamı Türkçe özetleyen ücretsiz bir e-posta bülteni. Neyin değiştiğini, neden önemli olduğunu ve kimlerin kullanabildiğini birkaç dakikada okuyun.
               </p>
             </div>
             <div id="kaydol" className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
@@ -67,7 +68,7 @@ export default async function AnaSayfa() {
               ))}
             {son && (
               <Link href={`/bulten/${son.date}`} className="dugme bg-murekkep text-white hover:bg-[#263a61]">
-                {bulten.items.length} haberin tamamını oku
+                Bültenin tamamını oku ({bulten.items.length} gelişme)
               </Link>
             )}
           </div>
@@ -122,7 +123,7 @@ export default async function AnaSayfa() {
             <a href={feedbackMail} className="baglanti">
               bize yazın
             </a>
-            , bülteni okurlarımızın yazdıklarıyla geliştiriyoruz.
+            ; bülteni okurlarımızın yazdıklarıyla geliştiriyoruz.
           </p>
         </div>
       </section>
@@ -136,9 +137,9 @@ export default async function AnaSayfa() {
             <details key={x.s} className="group border-b border-cizgi">
               <summary className="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-4 py-3 text-lg font-bold [&::-webkit-details-marker]:hidden">
                 {x.s}
-                <span aria-hidden="true" className="text-2xl font-normal leading-none transition-transform group-open:rotate-45">
-                  +
-                </span>
+                <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-45 motion-reduce:transition-none">
+                  <path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                </svg>
               </summary>
               <p className="pb-5 text-gri">{x.c}</p>
             </details>
@@ -150,7 +151,7 @@ export default async function AnaSayfa() {
         <div className="sayfa grid gap-x-16 gap-y-14 lg:grid-cols-2">
           <div>
             <h2 id="son-kayit" className="baslik-2 mb-5">
-              Her akşam gelen kutunuzda olsun
+              Her iş günü akşamı gelen kutunuzda olsun
             </h2>
             <KayitFormu satir />
           </div>
