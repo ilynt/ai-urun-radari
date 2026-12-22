@@ -66,6 +66,8 @@ function loadLedger() {
 function appendLedger(entries) {
   const seen = Object.create(null);
   const rows = loadLedger().concat(entries).filter(function(r) { const k = r.join('|'); if (seen[k]) return false; seen[k] = true; return true; }).sort(function(a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; }).slice(-CONFIG.LEDGER_MAX);
+  // Yazım sırasında defterin iki kopyası birlikte durur; toplam 500 KB sınırına yer kalsın diye en eskiler düşer.
+  while (rows.length > 1 && Utilities.newBlob(JSON.stringify(rows)).getBytes().length > CONFIG.LEDGER_MAX_BYTES) rows.splice(0, 20);
   const manifest = writeChunks(CONFIG.LEDGER_KEY + '_', JSON.stringify(rows));
   props().setProperty(CONFIG.LEDGER_KEY, JSON.stringify(manifest));
   // Önceki sürümün ve yarıda kesilmiş yazımların artıkları temizlenir.

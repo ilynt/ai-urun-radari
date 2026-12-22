@@ -1,4 +1,4 @@
-import { ERISIM, guvenliLink, KONULAR } from "@/lib/bicim";
+import { capa, ERISIM, guvenliLink, KONULAR } from "@/lib/bicim";
 import type { Bulten, Haber } from "@/lib/radar";
 
 function Rozet({ erisim }: { erisim: string }) {
@@ -11,7 +11,7 @@ export function HaberMetni({ h, buyuk }: { h: Haber; buyuk?: boolean }) {
   const href = guvenliLink(h.link);
   const [, ad, ek] = (h.source || "Habere git").match(/^(.*?)(?: (\+\d+ kaynak))?$/) ?? [];
   return (
-    <article>
+    <article id={capa(`${h.company} ${h.title}`)} className="scroll-mt-6">
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base">
         <strong>{h.company}</strong>
         <Rozet erisim={h.access} />
@@ -75,10 +75,16 @@ export function BultenGovde({ bulten }: { bulten: Bulten }) {
           <ul className="space-y-3">
             {kisa.map((h) => (
               <li key={h.link + h.title}>
-                <a href={guvenliLink(h.link)} rel="noopener noreferrer" target="_blank" className="baglanti">
-                  {h.title}
-                </a>{" "}
-                <span className="text-base text-gri">{h.source}</span>
+                {!h.title.startsWith(h.company) && <strong>{h.company}: </strong>}
+                {guvenliLink(h.link) ? (
+                  <a href={guvenliLink(h.link)} rel="noopener noreferrer" target="_blank" className="baglanti">
+                    {h.title}
+                    <span className="sr-only"> (yeni sekmede açılır)</span>
+                  </a>
+                ) : (
+                  h.title
+                )}{" "}
+                <span className="text-base text-gri">Kaynak: {h.source}</span>
               </li>
             ))}
           </ul>

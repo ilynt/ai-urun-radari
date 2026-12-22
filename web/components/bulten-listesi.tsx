@@ -2,7 +2,7 @@ import Link from "next/link";
 import { gunAdi, kisaTarih } from "@/lib/bicim";
 import type { BultenOzeti } from "@/lib/radar";
 
-export function BultenListesi({ bultenler }: { bultenler: BultenOzeti[] }) {
+export function BultenListesi({ bultenler, ozet }: { bultenler: BultenOzeti[]; ozet?: boolean }) {
   return (
     <ul className="isolate border-t border-cizgi">
       {bultenler.map((b) => (
@@ -19,6 +19,7 @@ export function BultenListesi({ bultenler }: { bultenler: BultenOzeti[] }) {
                 {b.subject}
               </Link>
             </h3>
+            {ozet && <p className="mt-1.5 max-w-metin">{b.summary}</p>}
             <p className="mt-1 text-base text-gri">
               {b.count} gelişme: {b.companies.join(", ")}
             </p>

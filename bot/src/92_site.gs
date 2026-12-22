@@ -8,10 +8,10 @@ const NOTICE = {
   id: '2026-12-yenilendi', title: 'AI Ürün Radarı yenilendi',
   intro: 'Merhaba, yenilenen bültenin ilk sayısını okuyorsunuz. Neler değişti:',
   points: ['Artık 39 kaynağı tarıyoruz; rehberleri, söylentileri ve yatırım haberlerini eleyip gerçek ürün gelişmelerini seçiyoruz.',
-    'Her haberde neyin değiştiğini, neden önemli olduğunu ve ürünün kullanıma açık olup olmadığını yazıyoruz.',
+    'Her haberde neyin değiştiğini ve neden önemli olduğunu yazıyoruz. Ürün henüz herkese açık değilse onu da belirtiyoruz.',
     'Aynı haber tekrar gelmesin diye gönderdiklerimizi 45 gün boyunca hatırlıyoruz.'],
-  archivePoint: 'Bültenler artık sitemizde de yayımlanıyor; kaçırdığınız günlere oradan bakabilirsiniz.',
-  feedback: 'Gözünüze çarpan bir hata ya da eklenmesini istediğiniz bir özellik olursa istediğiniz zaman bu maili yanıtlayıp bize yazabilirsiniz.',
+  archivePoint: 'Bültenler artık sitemizde de yayımlanıyor. Kaçırdığınız günlere ', archiveLink: 'arşivden bakabilirsiniz',
+  feedback: 'Gözünüze çarpan bir hata ya da eklenmesini istediğiniz bir özellik varsa dilediğiniz zaman bu maili yanıtlayıp bize yazabilirsiniz.',
   share: 'Bülteni beğeniyorsanız arkadaşlarınıza da önerin, ', shareLink: 'buradan ücretsiz kayıt olabilirler',
   sign: 'İyi okumalar dileriz.'
 };
@@ -130,8 +130,8 @@ function notifySignup(waiting) {
 
 // ---- Tek tıkla listeden çıkma ----
 /** Adrese özel, tahmin edilemez kod. Adres bağlantıda görünmez. */
-function leaveToken(email) {
-  return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature('listeden-cik:' + email, siteSecret(), Utilities.Charset.UTF_8)).replace(/=+$/, '');
+function leaveToken(email, secret) {
+  return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature('listeden-cik:' + email, secret || siteSecret(), Utilities.Charset.UTF_8)).replace(/=+$/, '');
 }
 /** Ortak bültendeki işareti kişiye özel bağlantıyla değiştirir. */
 function personalize(message, to) {
@@ -142,8 +142,9 @@ function personalize(message, to) {
 /** Kodun sahibini iki sekmede de HAYIR yapar. */
 function leaveList(token) {
   if (!/^[\w-]{43}$/.test(String(token || ''))) return {ok: false, error: 'invalid_token'};
+  const secret = siteSecret();  // satır başına bir özellik okuması yapılmasın
   // Uydurma kodlar kilidi tutmasın: önce kilitsiz aranır.
-  if (!subscriberRows().slice(1).some(function(r) { const m = String(r[1] || '').trim().toLowerCase(); return isEmail(m) && leaveToken(m) === token; })) return {ok: false, error: 'invalid_token'};
+  if (!subscriberRows().slice(1).some(function(r) { const m = String(r[1] || '').trim().toLowerCase(); return isEmail(m) && leaveToken(m, secret) === token; })) return {ok: false, error: 'invalid_token'};
   const lock = LockService.getUserLock();
   if (!lock.tryLock(8000)) return {ok: false, error: 'busy'};
   try {
@@ -151,7 +152,7 @@ function leaveList(token) {
     [subscriberBook().getSheetByName(CONFIG.MAIL_LIST_SHEET_NAME), signupSheet(false)].forEach(function(sheet) {
       if (sheet) sheet.getDataRange().getValues().forEach(function(r, i) {
         const email = String(r[1] || '').trim().toLowerCase();
-        if (!i || !isEmail(email) || leaveToken(email) !== token) return;
+        if (!i || !isEmail(email) || leaveToken(email, secret) !== token) return;
         known = true;
         if (String(r[6] || '').trim().toUpperCase() !== 'HAYIR') sheet.getRange(i + 1, 7, 1, 1).setValues([['HAYIR']]);
       });

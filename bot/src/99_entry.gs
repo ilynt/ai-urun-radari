@@ -6,17 +6,19 @@ function runDailyIntelligence() {
     const today = localDate(), day = localDay();
     if (day === 0 || day === 6) { Logger.log('Hafta sonu; gönderim yok.'); return {status: 'weekend'}; }
     try {
-      const active = getMailListFromSheet(), pending = loadPending();
-      if (pending && pending.corrupt) {
-        clearPending();
+      let active = getMailListFromSheet();
+      const pending = loadPending();
+      if (pending && pending.corrupt && pending.date && pending.date !== today) clearPending();  // eski günün bozuk artığı bugünü engellemez
+      else if (pending && pending.corrupt) {
         // Bozuk kaydın bugün kısmen gönderilip gönderilmediği bilinemez; çift mail riskine girilmez.
         props().setProperty(CONFIG.LAST_DATE_KEY, today);
+        clearPending();
         notifyOwner('Bekleyen gönderim bozuktu', 'Kayıt temizlendi ve bugünkü gönderim atlandı. Yarın normal çalışır.');
         return {status: 'pending_reset'};
       }
-      if (pending && pending.data.date === today) return deliverPending(active);
+      if (pending && !pending.corrupt && pending.data.date === today) return deliverPending(active);
       // Önceki günden yarım kalan bülten bayattır: gönderilenler hatırlanır, bugünün bülteni hazırlanır.
-      if (pending) { if (pendingWasSent(pending.manifest)) finishPending(pending.data); else clearPending(); }
+      if (pending && !pending.corrupt) { if (pendingWasSent(pending.manifest)) finishPending(pending.data); else clearPending(); }
       if (props().getProperty(CONFIG.LAST_DATE_KEY) === today) return {status: 'already_sent'};
       if (!active.length) { notifyOwner('Aktif alıcı yok', 'Tabloda "Aktif" sütunu EVET olan geçerli adres bulunamadı.'); return {status: 'no_recipients'}; }
       checkQuota(active.length);
@@ -29,6 +31,7 @@ function runDailyIntelligence() {
         notifyOwner('Bugün bülten gönderilmedi', 'Eşiği geçen yeni bir gelişme bulunamadı. ' + JSON.stringify(r.diagnostics));
         return {status: 'no_news', diagnostics: r.diagnostics};
       }
+      active = getMailListFromSheet();  // hazırlık dakikalar sürer; bu arada listeden çıkana gönderilmez
       const archived = archiveIssue(issueData(r.report, r.items, r.diagnostics)), notice = pendingNotice();
       savePending({date: today, notice: notice ? notice.id : '', message: renderEmail(r.report, r.items, archived), recipients: active.map(function(to) { return hash(to); }), hashes: r.rememberHashes, ledger: r.ledger});
       const sent = deliverPending(active);

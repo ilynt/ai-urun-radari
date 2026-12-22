@@ -85,7 +85,7 @@ test('Rapor: tek şirkete dayanan eğilim ve klişe özet yayımlanmaz', () => {
 test('Rapor modeli çalışmazsa bülten doğrulanmış başlıklarla çıkar', () => { const g = run({}, { handlers: { daily_report: () => ({ status: 500, body: '{}' }) } }); assert.equal(g.ctx.runDailyIntelligence().status, 'sent'); assert.match(g.mail[0].body, /Alpha 1/); });
 test('Görünüm: öne çıkan haber düz metinde de var, tarih Türkçe, zararlı başlık kaçışlı', () => {
   const g = load(), m = g.ctx.renderEmail({ subject: 'x', summary: 'y', trends: [], tip: '' }, [news({ text: { title: '<script>alert(1)</script>', summary: 's', why: '' } }), news({ link: 'https://b' })]);
-  assert.match(m.body, /GÜNÜN EN ÖNEMLİ GELİŞMESİ\n\n\* <script>/); assert.match(m.htmlBody, /21 Aralık 2026 Pazartesi/); assert.doesNotMatch(m.htmlBody, /<script>/); assert.doesNotMatch(m.htmlBody + m.body, /December|undefined|null/);
+  assert.match(m.body, /Öne çıkan\n-+\n\n\* <script>/); assert.match(m.htmlBody, /21 Aralık 2026 Pazartesi/); assert.doesNotMatch(m.htmlBody, /<script>/); assert.doesNotMatch(m.htmlBody + m.body, /December|undefined|null/);
 });
 test('Görünüm: 12 uzun haber Gmail kırpma sınırının (102 KB) çok altında', () => {
   const t = { title: 'ş'.repeat(95), summary: 'ğ'.repeat(340), why: 'ı'.repeat(190) }, m = load().ctx.renderEmail({ subject: 'x', summary: 'ö'.repeat(460), trends: ['ü'.repeat(260), 'ü'.repeat(260)], tip: 'ç'.repeat(280) }, Array.from({ length: 12 }, () => news({ text: t, link: 'https://news.google.com/' + 'a'.repeat(500) })));
@@ -156,5 +156,5 @@ test('Özet kaynağa aykırıysa güvenli karşılığı yayımlanır, şüpheli
 });
 test('Yalnız başlığı bilinen haber "Kısa kısa" bölümünde tek satırdır; dolgu özet yazılmaz', () => {
   const g = load({ fetch: backend() }), r = g.ctx.writeTurkish([news(), news({ link: 'https://x/2', summary: '', sourceType: 'aggregator', publisher: 'Reuters' })]); assert.equal(r[1].brief, true); assert.equal(r[1].text.summary, '');
-  const m = g.ctx.renderEmail({ subject: 'x', summary: 'y', trends: [], tip: '' }, r); assert.match(m.htmlBody, /Kısa kısa/); assert.match(m.body, /KISA KISA/);
+  const m = g.ctx.renderEmail({ subject: 'x', summary: 'y', trends: [], tip: '' }, r); assert.match(m.htmlBody, /Kısa kısa/); assert.match(m.body, /Kısa kısa\n-+\n\n\* OpenAI, [^\n]+\(Reuters\)\n/);
 });

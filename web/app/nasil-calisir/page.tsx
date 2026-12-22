@@ -10,19 +10,19 @@ export const metadata: Metadata = {
 };
 
 const ADIMLAR = [
-  { b: "Topla", m: `Her iş günü ${SOURCE_COUNT} kaynaktan son haberleri topluyoruz. Şirketlerin kendi duyurularına öncelik veriyoruz, teknoloji yayınlarıyla tamamlıyoruz.` },
+  { b: "Topla", m: `Her iş günü ${SOURCE_COUNT} kaynaktan son haberleri topluyoruz. Önceliğimiz OpenAI, Google, Anthropic, Meta ve Microsoft gibi şirketlerin kendi duyuruları; bunları TechCrunch, The Verge ve Ars Technica gibi yayınlarla tamamlıyoruz.` },
   { b: "Ele", m: "Her haberi okuyup sınıflandırıyoruz. Ürün, sürüm, özellik, fiyat ya da erişim değişikliği içermeyenler bu aşamada eleniyor." },
   { b: "Birleştir", m: "Aynı duyuruyu anlatan haberleri tek başlıkta topluyoruz. Son 45 günde gönderdiğimiz bir gelişmeyi yeniden göndermiyoruz." },
   { b: "Sırala", m: "Yeniliğine, kaç kişiyi etkilediğine ve kullanıma açık olup olmadığına bakarak her gelişmeye bir etki puanı veriyoruz. En çok 12 gelişme seçiyoruz." },
   { b: "Yaz ve denetle", m: "Haberi, kaynak sayfasını okuyarak Türkçe yazıyoruz. İkinci bir denetimde metin kaynakla karşılaştırılıyor; desteklenmeyen bilgi düzeltiliyor, doğrulanamayan haber çıkarılıyor." },
-  { b: "Gönder", m: "Bülteni 18:00 ile 19:00 arasında gönderiyor, aynı anda bu sitede yayımlıyoruz." },
+  { b: "Gönder", m: "Bülteni pazartesiden cumaya, Türkiye saatiyle 18:00 ile 19:00 arasında gönderiyor, aynı anda bu sitede yayımlıyoruz." },
 ];
 
 export default function NasilCalisir() {
   const satir = "grid gap-x-10 gap-y-1.5 border-b border-cizgi py-6 sm:grid-cols-[15rem_1fr]";
   return (
     <>
-      <Baslik giris="Her gün çok sayıda AI haberi çıkıyor ama çoğunda yeni bir ürün yok. Radar gerçekten değişen şeyi bulmak için her akşam altı adımdan geçiyor. Bu adımları yapay zekâ ile otomatik yürütüyoruz.">Yüzlerce haberden birkaç dakikalık bültene</Baslik>
+      <Baslik giris="Her gün çok sayıda AI haberi çıkıyor ama çoğunda yeni bir ürün yok. AI Ürün Radarı gerçekten değişen şeyi bulmak için her iş günü altı adımdan geçiyor. Bu adımları yapay zekâ ile otomatik yürütüyoruz.">Yüzlerce haberden birkaç dakikalık bültene</Baslik>
       <div className="sayfa pb-16 pt-6 sm:pb-24">
         <ol>
           {ADIMLAR.map((a, i) => (
@@ -47,11 +47,11 @@ export default function NasilCalisir() {
         <section className={satir}>
           <h2 className="text-2xl">Kim yapıyor?</h2>
           <p className="max-w-metin">
-            Bülteni{" "}
+            AI Ürün Radarı&apos;nı{" "}
             <a href={LAB_URL} className="baglanti">
               {LAB_NAME}
             </a>{" "}
-            adına Bilal Abiç geliştiriyor. Daha önce Sinyra Labs adıyla yayımlanıyordu.
+            adına Bilal Abiç geliştiriyor. Ilynt Labs&apos;in eski adı Sinyra Labs.
           </p>
         </section>
         <section className="mt-14 bg-sis p-6 sm:p-9">

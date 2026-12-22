@@ -23,3 +23,10 @@ export const ERISIM: Record<string, { ad: string; renk: string }> = {
   waitlist: { ad: "Sınırlı erişim", renk: "bg-[#fde8e6] text-[#96281b]" },
   future: { ad: "Yakında", renk: "bg-[#eae8fd] text-[#4334a5]" },
 };
+
+/** Bülten her iş günü 18:00'de (Türkiye) hazırlanır; kesin gönderim dakikası arşivde tutulmaz. */
+export const yayinZamani = (tarih: string) => `${tarih}T18:00:00+03:00`;
+
+/** Haberin sayfa içi bağlantısı: "OpenAI GPT-5.4 çıktı" → "openai-gpt-5-4-cikti". */
+export const capa = (s: string) =>
+  s.toLocaleLowerCase("tr").replace(/ı/g, "i").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 64);

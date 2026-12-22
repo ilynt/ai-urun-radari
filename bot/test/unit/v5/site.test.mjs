@@ -119,5 +119,42 @@ test('Site bağlı değilken ve test maillerinde çıkış e-postayla yapılır'
 });
 test('Arşive yazılamazsa bülten gider ve sahibine haber verilir', () => {
   const g = run(); g.eval('const __o = SpreadsheetApp.openById; SpreadsheetApp.openById = function(id) { const b = __o(id); b.insertSheet = function() { throw new Error("yetki yok"); }; return b; }');
-  assert.equal(g.ctx.runDailyIntelligence().sent, 2); assert.match(g.mail.at(-1).subject, /siteye eklenemedi/); assert.match(g.mail[0].htmlBody, /mailto:/);
+  assert.equal(g.ctx.runDailyIntelligence().sent, 2); assert.match(g.mail.at(-1).subject, /siteye eklenemedi/); assert.match(g.mail[0].htmlBody, /radar\.example\.com\/cik\?k=[\w-]{43}"/); assert.doesNotMatch(g.mail[0].htmlBody, /\/bulten\//);
+});
+
+// ---- Kesinti ve yarış durumları ----
+test('Temizlik yarıda kesilirse aynı bülten ikinci kez gitmez', () => {
+  const g = run(); let n = 0; g.ctx.__say = () => ++n;
+  g.eval('const __p = props; props = function() { const p = __p(); return Object.assign({}, p, {deleteProperty: function(k) { if (/^AI_FI_V4_(DATA|SENT)_/.test(k) && __say() === 2) throw new Error("servis kesildi"); return p.deleteProperty(k); }}); }');
+  assert.throws(() => g.ctx.runDailyIntelligence(), /servis kesildi/); assert.equal(g.mail.length, 2);
+  assert.equal(g.ctx.runDailyIntelligence().status, 'already_sent'); assert.equal(g.mail.length, 2);
+});
+test('Geçici okuma hatası bekleyen bülteni sildirmez', () => {
+  const g = load({ properties: { AI_FI_V4_PENDING: '{"prefix":"x","count":1}' } });
+  g.eval('const __p = props; props = function() { return Object.assign({}, __p(), {getProperties: function() { throw new Error("geçici hata"); }}); }');
+  assert.throws(() => g.ctx.loadPending(), /geçici hata/); assert.ok(g.props.get('AI_FI_V4_PENDING'));
+});
+test('Eski günden kalan bozuk kayıt bugünün bültenini engellemez', () => {
+  const g = run({ properties: { AI_FI_V4_PENDING: '{"date":"2026-12-18","prefix":"yok_","count":1}' } }); assert.equal(g.ctx.runDailyIntelligence().status, 'sent'); assert.equal(g.mail.length, 2);
+  const k = run({ properties: { AI_FI_V4_PENDING: '{"date":"2026-12-21","prefix":"yok_","count":1}' } }); assert.equal(k.ctx.runDailyIntelligence().status, 'pending_reset');
+});
+test('Bülten hazırlanırken listeden çıkan okura gönderilmez', () => {
+  const g = run(); g.eval('const __r = prepareDailyReport; prepareDailyReport = function() { const x = __r(); leaveList(leaveToken("a@example.com")); return x; }');
+  assert.equal(g.ctx.runDailyIntelligence().sent, 1); assert.deepEqual(g.mail.map((m) => m.to), ['b@example.com']);
+});
+test('Gönderilen haberler kaydedilemezse sahibine haber verilir', () => {
+  const g = run(); g.eval('appendLedger = function() { throw new Error("depo dolu"); }'); assert.equal(g.ctx.runDailyIntelligence().sent, 2); assert.match(g.mail.at(-1).subject, /Bellek yazılamadı/); assert.equal(g.mail.at(-1).to, 'iletisim@example.com');
+});
+test('Olay Defteri boyut sınırını aşmaz, en yeniler kalır', () => {
+  const g = load(); g.ctx.appendLedger(Array.from({ length: 480 }, (_, i) => ['2026-12-' + (i < 240 ? '10' : '20'), 'Şirket', 'ü'.repeat(70) + i, 'ğ'.repeat(130), 'ga']));
+  const L = plain(g.ctx.loadLedger()); assert.ok(Buffer.byteLength(JSON.stringify(L)) <= 100000); assert.ok(L.some((r) => r[2].endsWith('479')));
+});
+test('Gidemeyen kaynak uyarısı ertesi gün yeniden denenir', () => {
+  const g = load({ properties: { AI_FI_V5_FEED_HEALTH: JSON.stringify({ date: '2026-12-18', days: { Cohere: 4 } }) } }); g.eval('notifyOwner = function() { return false; }');
+  g.ctx.trackFeedHealth({ failed: ['Cohere'] }); assert.equal(JSON.parse(g.props.get('AI_FI_V5_FEED_HEALTH')).days.Cohere, 4);
+});
+test('Mail: başlıklar etiketli, her kaynak bağlantısı kendi adını taşır, haberde rozet yalnız istisnada', () => {
+  const m = run().ctx.renderEmail({ subject: 'x', summary: 'y', trends: [], tip: '' }, [news(), news({ link: 'https://b.example' }, { access: 'preview' })], true);
+  assert.match(m.htmlBody, /<h1 /); assert.equal((m.htmlBody.match(/<h3 /g) || []).length, 2); assert.doesNotMatch(m.htmlBody, /Kaynağı oku|Kullanıma açık/); assert.match(m.htmlBody, /Önizleme/); assert.match(m.htmlBody, /radar\.example\.com\/arsiv/);
+  assert.ok(m.htmlBody.split('\n').every((x) => x.length < 6000));
 });

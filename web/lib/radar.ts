@@ -31,7 +31,7 @@ export type BultenOzeti = { date: string; subject: string; summary: string; coun
 
 export const BULTEN_TAG = "bultenler";
 export const isDate = (s: string) => /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(s);
-const isConfigured = () => !!process.env.RADAR_API_URL && !!process.env.RADAR_SECRET;
+export const isConfigured = () => !!process.env.RADAR_API_URL && !!process.env.RADAR_SECRET;
 
 async function call<T>(payload: Record<string, unknown>): Promise<T> {
   const res = await fetch(process.env.RADAR_API_URL!, {

@@ -1,3 +1,4 @@
+import { yayinZamani } from "@/lib/bicim";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/constants";
 import { getBultenler } from "@/lib/radar";
 
@@ -5,11 +6,11 @@ export const revalidate = 3600;
 const x = (s: string) => s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/[<>&'"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export async function GET() {
-  const items = (await getBultenler())
-    .slice(0, 30)
+  const bultenler = (await getBultenler()).slice(0, 30);
+  const items = bultenler
     .map((b) => {
       const url = `${SITE_URL}/bulten/${b.date}`;
-      return `<item><title>${x(b.subject)}</title><link>${url}</link><guid>${url}</guid><pubDate>${new Date(`${b.date}T15:00:00Z`).toUTCString()}</pubDate><description>${x(b.summary)}</description></item>`;
+      return `<item><title>${x(b.subject)}</title><link>${url}</link><guid isPermaLink="true">${url}</guid><pubDate>${new Date(yayinZamani(b.date)).toUTCString()}</pubDate>${b.companies.map((c) => `<category>${x(c)}</category>`).join("")}<description>${x(b.summary)}</description></item>`;
     })
     .join("");
   return new Response(

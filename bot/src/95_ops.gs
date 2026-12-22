@@ -44,7 +44,9 @@ function trackFeedHealth(stats) {
   const health = saved.days || {}, next = {}, dead = [];
   stats.failed.forEach(function(name) { next[name] = (health[name] || 0) + 1; if (next[name] === CONFIG.FEED_ALERT_AFTER) dead.push(name); });
   props().setProperty(CONFIG.FEED_HEALTH_KEY, JSON.stringify({date: localDate(), days: next}));
-  if (dead.length) notifyOwner('Kaynak yanıt vermiyor', CONFIG.FEED_ALERT_AFTER + ' gündür alınamayan kaynak: ' + dead.join(', ') + '. Adres değişmiş olabilir; 10_sources bölümünü kontrol edin.');
+  const told = !dead.length || notifyOwner('Kaynak yanıt vermiyor', CONFIG.FEED_ALERT_AFTER + ' gündür alınamayan kaynak: ' + dead.join(', ') + '. Adres değişmiş olabilir; 10_sources bölümünü kontrol edin.');
+  // Uyarı gidemediyse (kota, aynı gün başka uyarı) sayaç bir geri alınır ve yarın yeniden denenir.
+  if (!told) { dead.forEach(function(name) { next[name]--; }); props().setProperty(CONFIG.FEED_HEALTH_KEY, JSON.stringify({date: localDate(), days: next})); }
 }
 
 // ---- Tetikleyiciler ----

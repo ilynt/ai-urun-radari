@@ -10,12 +10,13 @@ const INDEXNOW_KEY = "a7f3b8c1d4e29f5a6b7c8d9e0f1a2b3c"; // herkese açık: publ
 /** Arama motorlarına yeni sayfayı bildirir. Hatası siteyi ve botu etkilemez. */
 async function aramaMotorlarinaBildir(date: string) {
   try {
-    await fetch("https://api.indexnow.org/indexnow", {
+    const r = await fetch("https://api.indexnow.org/indexnow", {
       method: "POST",
       headers: { "Content-Type": "application/json; charset=utf-8" },
       body: JSON.stringify({ host: new URL(SITE_URL).hostname, key: INDEXNOW_KEY, keyLocation: `${SITE_URL}/${INDEXNOW_KEY}.txt`, urlList: [SITE_URL, `${SITE_URL}/arsiv`, `${SITE_URL}/bulten/${date}`] }),
       signal: AbortSignal.timeout(10_000),
     });
+    if (!r.ok) console.error("IndexNow: HTTP", r.status);
   } catch (e) {
     console.error("IndexNow:", e instanceof Error ? e.message : e);
   }

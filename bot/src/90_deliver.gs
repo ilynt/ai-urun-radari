@@ -30,14 +30,15 @@ function savePending(data) {
   const json = JSON.stringify(data);
   if (Utilities.newBlob(json).getBytes().length > CONFIG.MAX_PENDING_BYTES) throw new Error('Bekleyen bülten kayıt sınırını aşıyor.');
   clearPending();  // önceki yarım yazımın artıkları birikmesin
-  props().setProperty(CONFIG.PENDING_KEY, JSON.stringify(writeChunks('AI_FI_V4_DATA_', json)));
+  props().setProperty(CONFIG.PENDING_KEY, JSON.stringify(Object.assign({date: data.date}, writeChunks('AI_FI_V4_DATA_', json))));
 }
-/** Bekleyen gönderim: null (yok), {manifest, data} veya {corrupt: true}. */
+/** Bekleyen gönderim: null (yok), {manifest, data} veya {corrupt: true, date}. Geçici okuma hatası yukarı fırlatılır; sağlam kayıt bozuk sanılıp silinmez. */
 function loadPending() {
   const raw = props().getProperty(CONFIG.PENDING_KEY);
   if (!raw) return null;
-  try { const m = JSON.parse(raw); return {manifest: m, data: JSON.parse(readChunks(m))}; }
-  catch (e) { Logger.log('Bekleyen gönderim okunamadı: ' + e.message); return {corrupt: true}; }
+  const all = props().getProperties(); let m = null;
+  try { m = JSON.parse(raw); return {manifest: m, data: JSON.parse(readChunks(m, all))}; }
+  catch (e) { Logger.log('Bekleyen gönderim okunamadı: ' + e.message); return {corrupt: true, date: (m && m.date) || ''}; }
 }
 function deliveryKey(id, recipient) { return 'AI_FI_V4_SENT_' + id + '_' + hash(recipient); }
 function deliverPending(active) {
@@ -70,15 +71,18 @@ function deliverPending(active) {
 }
 function finishPending(data) {
   // Bekleyen kayıt en son silinir: arada kesilirse yeniden deneme kimseye ikinci mail göndermeden buradan sürer.
-  try { rememberSeenHashes(data.hashes); } catch (e) { Logger.log('Bellek yazılamadı: ' + e.message); }
-  try { if (data.ledger && data.ledger.length) appendLedger(data.ledger); } catch (e) { Logger.log('Olay Defteri yazılamadı: ' + e.message); }
+  const lost = [];
+  try { rememberSeenHashes(data.hashes); } catch (e) { lost.push('görülen haberler: ' + e.message); }
+  try { if (data.ledger && data.ledger.length) appendLedger(data.ledger); } catch (e) { lost.push('Olay Defteri: ' + e.message); }
   if (data.notice) props().setProperty(SITE.NOTICE_KEY, data.notice);
   props().setProperty(CONFIG.LAST_DATE_KEY, data.date);
   clearPending();
+  if (lost.length) { Logger.log('Bellek yazılamadı: ' + lost.join('; ')); notifyOwner('Bellek yazılamadı', 'Bülten gitti ama gönderilen haberler kaydedilemedi; yarın bazı haberler tekrar edebilir. ' + lost.join('; ')); }
 }
 function clearPending() {
-  Object.keys(props().getProperties()).filter(function(k) { return /^AI_FI_V4_(DATA|SENT)_/.test(k); }).forEach(function(k) { props().deleteProperty(k); });
+  // Önce ana kayıt silinir: temizlik yarıda kesilirse kalan parçalar yeni bir gönderim başlatamaz, sonraki temizlikte silinir.
   props().deleteProperty(CONFIG.PENDING_KEY);
+  Object.keys(props().getProperties()).filter(function(k) { return /^AI_FI_V4_(DATA|SENT)_/.test(k); }).forEach(function(k) { props().deleteProperty(k); });
 }
 /** Bu bekleyen bültenden en az bir kişiye gönderildi mi? */
 function pendingWasSent(m) {

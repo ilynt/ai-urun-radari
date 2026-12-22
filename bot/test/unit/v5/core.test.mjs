@@ -195,7 +195,7 @@ test('Haberde anılan platform ekleri deftere de yazılır', () => {
   const feeds = { 'openai.com/news': [{ title: 'Alpha 1 LAUNCH', link: 'https://openai.example/alpha', description: 'Alpha 1 is available. '.repeat(20), pubDate: '2026-12-21T09:00:00Z' }, { title: 'Copilot EKLEME', link: 'https://openai.example/cop', description: 'Alpha 1 in Copilot. '.repeat(20), pubDate: '2026-12-21T09:00:00Z' }] };
   const x = load({ fetch: backend({ feeds, handlers: { news_analysis: (inp) => ({ items: inp.map((n) => ({ id: n.id, reason: 'r', ...(/LAUNCH/.test(n.title) ? fact({ product: 'Alpha 1', change: 'releases Alpha 1' }) : fact({ company: 'Microsoft', product: 'GitHub Copilot', change: 'adds Alpha 1', changeType: 'update' })) })) }) } }) });
   assert.equal(x.ctx.runDailyIntelligence().status, 'sent'); const L = plain(x.ctx.loadLedger()).filter((r) => r[0] === '2026-12-21').map((r) => r[1] + '|' + r[2]);
-  assert.ok(L.includes('OpenAI|Alpha 1') && L.includes('Microsoft|GitHub Copilot'), L.join()); assert.equal((x.mail[0].body.match(/Etki \d/g) || []).length, 1);
+  assert.ok(L.includes('OpenAI|Alpha 1') && L.includes('Microsoft|GitHub Copilot'), L.join()); assert.equal((x.mail[0].body.match(/etki \d/g) || []).length, 1);
 });
 for (const [p, want] of [[{ company: 'Microsoft', product: 'GitHub Copilot', change: 'adds Claude Opus 5.6' }, 'GitHub Copilot'], [{ company: 'AWS', product: 'Claude Opus 5.6', change: 'adds Claude Opus 5.6 to Bedrock' }, 'Amazon Bedrock'], [{ company: 'Cursor', product: 'Claude Opus 5.6', change: 'adds Claude Opus 5.6' }, 'Cursor'], [{ company: 'Perplexity', product: 'Perplexity Max', change: 'adds Claude Opus 5.6' }, 'Perplexity Max']])
   test('Platform adı: ' + want, () => assert.equal(c.platformName(p, OPUS), want));

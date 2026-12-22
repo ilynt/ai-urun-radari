@@ -20,6 +20,9 @@ export function Alt() {
           <Link href="/nasil-calisir" className={l}>
             Nasıl çalışır
           </Link>
+          <a href="/rss.xml" className={l}>
+            RSS
+          </a>
           <a href={feedbackMail} className={l}>
             Bize yazın
           </a>

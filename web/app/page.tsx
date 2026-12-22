@@ -33,7 +33,7 @@ export default async function AnaSayfa() {
             <div>
               <h1 className="baslik-1">AI dünyasında bugün ne çıktı?</h1>
               <p className="mt-5 max-w-[34rem] text-lg leading-relaxed sm:text-xl sm:leading-relaxed">
-                OpenAI, Google, Anthropic, Meta ve diğerlerinin yeni ürünleri, her iş günü akşamı tek bir e-postada ve Türkçe. Neyin değiştiğini, neden önemli olduğunu ve kimlerin kullanabildiğini birkaç dakikada okuyun.
+                AI Ürün Radarı; OpenAI, Google, Anthropic, Meta ve diğerlerinin yeni ürünlerini her iş günü akşamı Türkçe özetleyen ücretsiz bir e-posta bülteni. Neyin değiştiğini, neden önemli olduğunu ve kimlerin kullanabildiğini birkaç dakikada okuyun.
               </p>
             </div>
             <div id="kaydol" className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
@@ -51,7 +51,7 @@ export default async function AnaSayfa() {
               {son ? "Son bülten" : "Bültenden bir örnek"}
             </h2>
             <p className="mt-3 text-gri">
-              {uzunTarih(bulten.date)}
+              <time dateTime={bulten.date}>{uzunTarih(bulten.date)}</time>
               {!son && ", deneme sayısı"}
             </p>
             <p className="mt-5">{bulten.summary}</p>

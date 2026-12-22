@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   authors: [{ name: "Bilal Abiç", url: LAB_URL }],
   publisher: LAB_NAME,
-  alternates: { types: { "application/rss+xml": "/rss.xml" } },
+  alternates: { types: { "application/rss+xml": [{ url: "/rss.xml", title: SITE_NAME }] } },
   openGraph: { type: "website", locale: "tr_TR", siteName: SITE_NAME, title: SITE_TITLE, description: SITE_DESCRIPTION },
   twitter: { card: "summary_large_image" },
 };
@@ -23,8 +23,8 @@ export const viewport: Viewport = { themeColor: "#ffc02e", colorScheme: "light" 
 
 const kurulus = {
   "@graph": [
-    { "@type": "Organization", "@id": `${LAB_URL}/#organization`, name: LAB_NAME, url: LAB_URL, email: CONTACT_EMAIL },
-    { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: SITE_NAME, alternateName: ["Sinyra", "Sinyra Labs"], url: SITE_URL, inLanguage: "tr", publisher: { "@id": `${LAB_URL}/#organization` } },
+    { "@type": "Organization", "@id": `${LAB_URL}/#organization`, name: LAB_NAME, alternateName: ["Sinyra Labs", "Sinyra"], url: LAB_URL, email: CONTACT_EMAIL, founder: { "@type": "Person", name: "Bilal Abiç" } },
+    { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: SITE_NAME, description: SITE_DESCRIPTION, url: SITE_URL, inLanguage: "tr", publisher: { "@id": `${LAB_URL}/#organization` } },
   ],
 };
 
